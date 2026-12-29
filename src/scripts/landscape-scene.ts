@@ -18,8 +18,6 @@ import {
 import { clamp, mix, ramp } from './ease';
 import {
   Drawing,
-  hatchedSides,
-  hatchMaterial,
   lineMaterial,
   LiveLines,
   Sketch,
@@ -134,25 +132,8 @@ export class LandscapeScene extends Drawing {
     this.marked = new LiveLines(weeks, lineMaterial(accent, 2.25));
 
     const { width, height, depth } = plate;
-    const top = new Sketch().box([0, -height, 0], [width, height, depth]);
-    const cover = new Sketch().face(
-      [
-        [-width / 2, 0, depth / 2],
-        [width / 2, 0, depth / 2],
-        [width / 2, 0, -depth / 2],
-        [-width / 2, 0, -depth / 2],
-      ],
-      [0, 1, 0],
-    );
-    this.base.add(
-      hatchedSides(
-        [width, height, depth],
-        [view.azimuth, view.elevation],
-        hatchMaterial(this.palette, 2, { value: 0 }),
-      ),
-      cover.solids(solidMaterial(this.palette)),
-      top.lines(lineMaterial(ink, 1)),
-    );
+    const slab = new Sketch().box([0, -height, 0], [width, height, depth]);
+    this.base.add(slab.solids(solidMaterial(this.palette)), slab.lines(lineMaterial(ink, 1)));
 
     this.root.add(
       this.base,

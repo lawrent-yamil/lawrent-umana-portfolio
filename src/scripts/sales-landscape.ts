@@ -3,7 +3,7 @@ import { dateOf, products, sold, units, weeks } from '../model/demand';
 import type { Calls } from './calls';
 import { clamp, ramp } from './ease';
 import type { LandscapeScene } from './landscape-scene';
-import { colors, dark, perform, still } from './live';
+import { LiveDrawing, perform, still } from './live';
 
 interface Texts {
   hint: string;
@@ -21,40 +21,41 @@ function stepFor(peak: number): number {
   return size * (rest < 1.5 ? 1 : rest < 3.5 ? 2 : rest < 7.5 ? 5 : 10);
 }
 
-class SalesLandscape extends HTMLElement {
-  private scene!: Calls<LandscapeScene>;
-  private readonly texts: Texts = JSON.parse(this.dataset.texts!);
-  private readonly stage = this.querySelector<HTMLElement>('.stage')!;
-  private readonly drawing = this.querySelector('svg')!;
-  private readonly canvas = this.querySelector('canvas')!;
-  private readonly controls = this.querySelector<HTMLElement>('.controls')!;
-  private readonly list = this.querySelector('select')!;
-  private readonly note = this.querySelector<HTMLElement>('.note')!;
-  private readonly back = this.querySelector<HTMLButtonElement>('.stage button')!;
-  private readonly names = this.querySelector<HTMLElement>('.names')!;
-  private readonly axes = this.querySelector<HTMLElement>('.axes')!;
-  private readonly ticks = [...this.querySelectorAll<HTMLElement>('.tick')];
-  private readonly cursor = this.querySelector<HTMLElement>('.cursor')!;
-  private readonly reading = this.querySelector<HTMLElement>('.reading')!;
-  private readonly tag = this.querySelector<HTMLElement>('.tag')!;
+export default class SalesLandscape extends LiveDrawing {
+  private readonly scene!: Calls<LandscapeScene>;
+  private texts!: Texts;
+  private readonly stage = this.host.querySelector<HTMLElement>('.stage')!;
+  private readonly drawing = this.host.querySelector('svg')!;
+  private readonly canvas = this.host.querySelector('canvas')!;
+  private readonly controls = this.host.querySelector<HTMLElement>('.controls')!;
+  private readonly list = this.host.querySelector('select')!;
+  private readonly note = this.host.querySelector<HTMLElement>('.note')!;
+  private readonly back = this.host.querySelector<HTMLButtonElement>('.stage button')!;
+  private readonly names = this.host.querySelector<HTMLElement>('.names')!;
+  private readonly axes = this.host.querySelector<HTMLElement>('.axes')!;
+  private readonly ticks = [...this.host.querySelectorAll<HTMLElement>('.tick')];
+  private readonly cursor = this.host.querySelector<HTMLElement>('.cursor')!;
+  private readonly reading = this.host.querySelector<HTMLElement>('.reading')!;
+  private readonly tag = this.host.querySelector<HTMLElement>('.tag')!;
 
   /** Slow to make, so it waits until someone reads a week. */
-  private day?: Intl.DateTimeFormat;
+  private day: Intl.DateTimeFormat | null = null;
 
   private chosen = -1;
   private top = 1;
   /** Where the pointer was seen last on the stage. */
   private pointer = { x: 0, y: 0 };
 
-  connectedCallback(): void {
-    const scene = perform('landscape', this.canvas, {
+  constructor(host: HTMLElement, life: AbortSignal) {
+    super(host, life);
+    const scene = perform('landscape', this.canvas, life, {
       drawn: () => {
         if (this.controls.hidden) this.listen();
-        this.dataset.live = '';
+        host.dataset.live = '';
       },
       lost: () => {
         this.choose(-1);
-        delete this.dataset.live;
+        delete host.dataset.live;
       },
       moved: (open, names, crowded) => this.follow(open, names, crowded),
       over: (index) => this.name(products[index]?.name),
@@ -62,7 +63,6 @@ class SalesLandscape extends HTMLElement {
     });
     if (!scene) return; // The drawing and the table stay.
     this.scene = scene;
-    scene.paint(colors());
     this.measure();
   }
 
@@ -105,11 +105,18 @@ class SalesLandscape extends HTMLElement {
     if (index === this.chosen) return;
     this.chosen = index;
     this.list.value = String(index);
-    this.toggleAttribute('data-open', index >= 0);
+    this.host.toggleAttribute('data-open', index >= 0);
     this.back.hidden = index < 0;
     this.leave();
+    this.write();
+    this.scene.choose(index, this.top, still.matches);
+  }
 
-    const product = products[index];
+  /** Writes what goes with the chosen product, in the language of the page. */
+  private write(): void {
+    this.texts = JSON.parse(this.host.dataset.texts!);
+    this.day = null;
+    const product = products[this.chosen];
     if (product) {
       const peak = Math.max(...product.sold, ...product.next);
       const step = stepFor(peak);
@@ -127,15 +134,17 @@ class SalesLandscape extends HTMLElement {
     } else {
       this.note.textContent = this.texts.hint;
     }
-
-    this.scene.choose(index, this.top, still.matches);
   }
 
   private listen(): void {
+    const { life } = this;
     this.controls.hidden = false;
     this.list.value = '-1';
-    new ResizeObserver(() => this.measure()).observe(this.stage);
-    dark.addEventListener('change', () => this.scene.paint(colors()));
+    this.write();
+    document.addEventListener('page', () => this.write(), { signal: life });
+    const sizes = new ResizeObserver(() => this.measure());
+    sizes.observe(this.stage);
+    life.addEventListener('abort', () => sizes.disconnect());
     this.list.addEventListener('change', () => this.choose(Number(this.list.value)));
     this.back.addEventListener('click', (event) => {
       this.choose(-1);
@@ -253,5 +262,3 @@ class SalesLandscape extends HTMLElement {
     seen.observe(this.drawing);
   }
 }
-
-customElements.define('sales-landscape', SalesLandscape);

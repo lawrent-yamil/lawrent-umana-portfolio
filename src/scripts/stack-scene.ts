@@ -1,6 +1,6 @@
 /**
  * The live version of the model in the header: four slabs that turn, light up while a sale travels
- * through them and land on the rows of the stack. It only knows about positions on its canvas;
+ * through them and land on the columns of the stack. It only knows about positions on its canvas;
  * stack-model.ts reads them from the page and passes on what the visitor does.
  */
 import { Group, Mesh, SphereGeometry, type IUniform } from 'three';
@@ -9,8 +9,6 @@ import { guideCorners, parts, route, slab, type Part, type Role } from '../model
 import { layers, type Layer } from '../site';
 import {
   Drawing,
-  hatchedSides,
-  hatchMaterial,
   lineMaterial,
   LiveLines,
   silhouette,
@@ -46,9 +44,9 @@ const duration = 4900;
 const first = (layer: Layer) => route.findIndex((stop) => stop.layer === layer);
 const reaches: Record<Role, (at: Point) => number> = {
   button: () => start,
-  row: () => stops[first('data')]! - 12,
-  disk: () => stops[route.findLastIndex((stop) => stop.layer === 'data')]! - 14,
-  stage: ([x]) => stops[first('infrastructure')]! + route[first('infrastructure')]!.at[0] - x - 8,
+  row: () => stops[first('databases')]! - 12,
+  disk: () => stops[route.findLastIndex((stop) => stop.layer === 'databases')]! - 14,
+  stage: ([x]) => stops[first('cloud')]! + route[first('cloud')]!.at[0] - x - 8,
   bar: () => stops.at(-1)! - 6,
 };
 
@@ -63,30 +61,23 @@ interface Actor {
 
 class Slab {
   readonly group = new Group();
-  readonly hot = { value: 0 };
+  /** From 0 to 1 while someone points at it. */
+  hot = 0;
+  private readonly warm = { value: 0 };
   readonly actors: Actor[] = [];
   private readonly upright: Group[] = [];
 
-  /** From 0, on the model, to 1, on its row. */
+  /** From 0, on the model, to 1, on its column. */
   flight = 0;
 
   constructor(
     layer: Layer,
-    index: number,
     palette: Palette,
     hairline: ReturnType<typeof lineMaterial>,
   ) {
-    const [w, h, d] = [slab.width, slab.height, slab.depth];
-    const body = new Sketch().box([0, -h, 0], [w, h, d]);
-    const still = new Sketch().face(
-      [
-        [-w / 2, 0, d / 2],
-        [w / 2, 0, d / 2],
-        [w / 2, 0, -d / 2],
-        [-w / 2, 0, -d / 2],
-      ],
-      [0, 1, 0],
-    );
+    const { width, height, depth } = slab;
+    const body = new Sketch().box([0, -height, 0], [width, height, depth]);
+    const still = new Sketch();
 
     for (const part of parts[layer]) {
       if (part.kind === 'stroke') still.line(...part.points);
@@ -95,7 +86,7 @@ class Slab {
     }
 
     this.group.add(
-      hatchedSides([w, h, d], [AZIMUTH, ELEVATION], hatchMaterial(palette, index, this.hot)),
+      body.solids(solidMaterial(palette, this.warm)),
       body.lines(hairline),
       still.solids(solidMaterial(palette)),
       still.lines(hairline),
@@ -141,6 +132,7 @@ class Slab {
 
   /** Puts the slab at a point of the canvas, seen from `elevation`. */
   place({ x, y, scale }: Place, turn: number, elevation: number): void {
+    this.warm.value = 0.4 * this.hot;
     this.group.position.set(x, -y / Math.cos(elevation), 0);
     this.group.rotation.y = turn;
     this.group.scale.setScalar(scale);
@@ -213,7 +205,7 @@ export class StackScene extends Drawing {
   ) {
     super(context);
     const hairline = lineMaterial(this.palette.ink, 1);
-    this.slabs = layers.map((layer, i) => new Slab(layer, i, this.palette, hairline));
+    this.slabs = layers.map((layer) => new Slab(layer, this.palette, hairline));
     this.guides = new LiveLines(200, lineMaterial(this.palette.soft, 1));
     this.trace = new LiveLines(route.length, lineMaterial(this.palette.accent, 2.5));
 
@@ -226,14 +218,14 @@ export class StackScene extends Drawing {
     this.scene.add(...this.slabs.map(({ group }) => group), ...lines, this.pulse);
   }
 
-  /** Where the slabs rest: on the model and, when they can travel, on the rows of the stack. */
+  /** Where the slabs rest: on the model and, when they can travel, on the columns of the stack. */
   arrange(size: Size, homes: Place[], docks: Place[] | null): void {
     this.resize(size);
     this.homes = homes;
     this.docks = docks;
   }
 
-  /** How far each slab is from the model to its row. `now` skips the way there. */
+  /** How far each slab is from the model to its column. `now` skips the way there. */
   fly(flights: number[], now = false): void {
     this.flights = flights;
     if (now) this.slabs.forEach((one, i) => (one.flight = flights[i]!));
@@ -308,7 +300,7 @@ export class StackScene extends Drawing {
     const elevation = ELEVATION + this.look.tilt;
     this.camera.rotation.x = -elevation;
     this.slabs.forEach((one, i) => {
-      one.hot.value = follow(one.hot.value, this.hovered === i ? 1 : 0, 90);
+      one.hot = follow(one.hot, this.hovered === i ? 1 : 0, 90);
       one.flight = follow(one.flight, this.flights[i]!, 90);
       const home = this.homes[i]!;
       const dock = this.docks?.[i] ?? home;
@@ -316,13 +308,13 @@ export class StackScene extends Drawing {
       one.place(
         {
           x: mix(home.x, dock.x, t),
-          y: mix(home.y, dock.y, t) - 9 * one.hot.value * (1 - t),
+          y: mix(home.y, dock.y, t) - 9 * one.hot * (1 - t),
           scale: mix(home.scale, dock.scale, t),
         },
         AZIMUTH +
           (this.spin + this.look.turn) * (1 - t) -
           2 * Math.PI * t +
-          0.45 * one.hot.value * t,
+          0.45 * one.hot * t,
         elevation,
       );
       one.actors.forEach((actor) => this.act(actor));

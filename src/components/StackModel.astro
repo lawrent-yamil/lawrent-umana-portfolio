@@ -1,16 +1,15 @@
 ---
 /**
- * The four layers as one model. The drawing is always there; where the device can, a script turns
- * it into a live model that takes its place.
+ * The four parts of a system as one model. The drawing is always there; where the device can, a
+ * script turns it into a live model that takes its place.
  */
 import { drawGuides } from '../model/drawing';
 import { gap, sheet } from '../model/stack';
 import { layerNames, layers, type Lang, type Layer } from '../site';
-import Live from './Live.astro';
 
 interface Props {
   lang: Lang;
-  /** What each layer does when someone registers a sale. */
+  /** What each part does when someone registers a sale. */
   notes: Record<Layer, string>;
   /** Text of the button that tells it. */
   action: string;
@@ -36,6 +35,7 @@ const last = layers.length - 1;
       ))}
     </svg>
   </div>
+  <canvas class="stack-canvas" aria-hidden="true"></canvas>
   <button type="button" class="button" hidden>
     {action}
   </button>
@@ -48,7 +48,6 @@ const last = layers.length - 1;
     ))}
   </ol>
 </stack-model>
-<Live />
 
 <style>
   stack-model {
@@ -124,10 +123,12 @@ const last = layers.length - 1;
     text-decoration-color: var(--accent);
   }
 
+  /* Only the step that the sale is going through. */
   p {
     font-size: 0.8125rem;
     color: var(--ink-soft);
-    transition: color 0.2s;
+    opacity: 0;
+    transition: opacity 0.2s;
   }
 
   li.now::before {
@@ -140,7 +141,7 @@ const last = layers.length - 1;
   }
 
   li.now p {
-    color: var(--ink);
+    opacity: 1;
   }
 
   /* On a phone only the names fit beside the model. The step goes under it, next to the button. */
@@ -193,20 +194,15 @@ const last = layers.length - 1;
       align-content: center;
       min-height: 2.75rem;
       line-height: 1.35;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    li.now p,
-    ol:not(:has(.now)) li:first-child p {
-      opacity: 1;
     }
   }
 </style>
 
 <style is:global>
+  /* The slabs fly behind the words of the frame, so they never cover them. */
   .stack-canvas {
     position: absolute;
+    z-index: -1;
     pointer-events: none;
   }
 
@@ -238,7 +234,7 @@ const last = layers.length - 1;
     visibility: hidden;
   }
 
-  /* The name of a layer stays behind when its slab leaves. */
+  /* The name of a part stays behind when its slab leaves. */
   @media screen {
     [data-stack='live'] stack-model li {
       opacity: calc(1 - var(--gone, 0));

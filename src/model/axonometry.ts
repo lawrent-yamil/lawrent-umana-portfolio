@@ -34,17 +34,6 @@ export function path(points: readonly Point[], close = true, view = project): st
   return `M${steps[0]}l${steps.slice(1).join(' ')}${close ? 'z' : ''}`;
 }
 
-/** Matrices that lay a flat SVG pattern on the two upright faces that the reader sees. */
-export function faceMatrices(azimuth: number, elevation: number) {
-  const [cosA, sinA] = [Math.cos(azimuth), Math.sin(azimuth)];
-  const [cosE, sinE] = [Math.cos(elevation), Math.sin(elevation)];
-  const matrix = (...values: number[]) => values.map((n) => n.toFixed(4)).join(' ');
-  return {
-    z: matrix(cosA, -sinA * sinE, 0, cosE, 0, 0),
-    x: matrix(-sinA, -cosA * sinE, 0, cosE, 0, 0),
-  };
-}
-
 /** A circle on a level plane is seen as an ellipse this flat. */
 export const flatten = Math.sin(ELEVATION);
 export const upright = Math.cos(ELEVATION);

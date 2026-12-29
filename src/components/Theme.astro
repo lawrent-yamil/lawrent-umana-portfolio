@@ -1,0 +1,63 @@
+---
+/**
+ * Light or dark. The page follows the system until the visitor uses the button of the header, and
+ * then remembers the choice. It runs before the first paint, so nobody sees the other theme first.
+ *
+ * Some things ask the system by themselves: the pictures with two versions and the colour of the
+ * browser around the page. They carry data-scheme, and here they get the visitor's answer instead.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+    const answer = () => {
+      const { theme } = root.dataset;
+      for (const node of document.querySelectorAll('[data-scheme]')) {
+        const { scheme } = node.dataset;
+        const chosen = theme === scheme ? 'all' : 'not all';
+        node.setAttribute('media', theme ? chosen : `(prefers-color-scheme: ${scheme})`);
+      }
+    };
+
+    const follow = () => {
+      try {
+        const { theme } = localStorage;
+        if (theme) root.dataset.theme = theme;
+        else delete root.dataset.theme;
+      } catch {}
+      answer();
+    };
+
+    const change = () => {
+      const usual = system.matches ? 'dark' : 'light';
+      const theme = (root.dataset.theme ?? usual) === 'dark' ? 'light' : 'dark';
+      if (theme === usual) delete root.dataset.theme;
+      else root.dataset.theme = theme;
+      try {
+        if (theme === usual) localStorage.removeItem('theme');
+        else localStorage.theme = theme;
+      } catch {}
+      answer();
+      document.dispatchEvent(new Event('theme'));
+    };
+
+    follow();
+    if (root.dataset.theme) {
+      const arrivals = new MutationObserver(answer);
+      arrivals.observe(root, { childList: true, subtree: true });
+      addEventListener('DOMContentLoaded', () => arrivals.disconnect());
+    }
+    document.addEventListener('page', answer);
+    system.addEventListener('change', () => document.dispatchEvent(new Event('theme')));
+    addEventListener('pageshow', ({ persisted }) => persisted && follow());
+    document.addEventListener('click', ({ target }) => {
+      if (!target.closest('[data-theme-switch]')) return;
+      if (still.matches || !document.startViewTransition) change();
+      else document.startViewTransition(change).ready.catch(() => {});
+    });
+  })();
+</script>

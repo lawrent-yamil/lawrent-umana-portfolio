@@ -1,27 +1,12 @@
 ---
-/** The four layers as reusable drawings, and their hatches laid on the two faces that show. */
-import { AZIMUTH, ELEVATION, faceMatrices } from '../model/axonometry';
+/** The four parts of a system as drawings that a page can use more than once. */
 import { drawLayer } from '../model/drawing';
 import { layers } from '../site';
-
-const faces = ['z', 'x'] as const;
-const matrices = faceMatrices(AZIMUTH, ELEVATION);
 ---
 
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    {layers.map((layer) => (
-      <Fragment>
-        {faces.map((axis) => (
-          <pattern
-            id={`cut-${layer}-${axis}`}
-            href={`#hatch-${layer}`}
-            patternTransform={`matrix(${matrices[axis]})`}
-          />
-        ))}
-        <g id={`slab-${layer}`} class="solid" set:html={drawLayer(layer)} />
-      </Fragment>
-    ))}
+    {layers.map((layer) => <g id={`slab-${layer}`} class="solid" set:html={drawLayer(layer)} />)}
   </defs>
 </svg>
 
@@ -42,7 +27,7 @@ const matrices = faceMatrices(AZIMUTH, ELEVATION);
   }
 
   .solid .f {
-    fill: color-mix(in srgb, var(--ink) 6%, var(--paper));
+    fill: color-mix(in srgb, var(--ink) 6.3%, var(--paper));
   }
 
   .solid .c {
@@ -50,7 +35,7 @@ const matrices = faceMatrices(AZIMUTH, ELEVATION);
   }
 
   .solid .s {
-    fill: color-mix(in srgb, var(--ink) 14%, var(--paper));
+    fill: color-mix(in srgb, var(--ink) 14.4%, var(--paper));
   }
 
   .solid .l,

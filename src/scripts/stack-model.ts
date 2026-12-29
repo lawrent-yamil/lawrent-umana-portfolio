@@ -2,26 +2,30 @@
 import { gap, sheet, tile } from '../model/stack';
 import type { Calls } from './calls';
 import { clamp } from './ease';
-import { colors, dark, perform, still } from './live';
+import { LiveDrawing, perform, still } from './live';
 import type { Place, StackScene } from './stack-scene';
 
 const roomy = matchMedia('(min-width: 66rem)');
 const page = document.documentElement;
 
-class StackModel extends HTMLElement {
-  private scene!: Calls<StackScene>;
-  private readonly canvas = document.createElement('canvas');
-  private readonly sheet = this.closest<HTMLElement>('.frame')!;
-  private readonly drawing = this.querySelector<HTMLElement>('.drawing')!;
-  private readonly button = this.querySelector('button')!;
-  private readonly steps = [...this.querySelectorAll('li')];
-  private readonly docks = [...document.querySelectorAll<HTMLElement>('[data-dock]')];
+/** The story starts by itself once in each visit. */
+let told = false;
 
-  /** Scroll positions where each slab leaves the model and lands on its row. */
+export default class StackModel extends LiveDrawing {
+  private readonly scene!: Calls<StackScene>;
+  private readonly canvas = this.host.querySelector('canvas')!;
+  private readonly sheet = this.host.closest<HTMLElement>('.frame')!;
+  private readonly drawing = this.host.querySelector<HTMLElement>('.drawing')!;
+  private readonly button = this.host.querySelector('button')!;
+  private readonly steps = [...this.host.querySelectorAll('li')];
+  private readonly docks = [...this.sheet.querySelectorAll<HTMLElement>('[data-dock]')];
+
+  /** Scroll positions where each slab leaves the model and lands on its column. */
   private trips: { from: number; to: number }[] = [];
 
-  connectedCallback(): void {
-    const scene = perform('stack', this.canvas, {
+  constructor(host: HTMLElement, life: AbortSignal) {
+    super(host, life);
+    const scene = perform('stack', this.canvas, life, {
       drawn: () => {
         if (this.button.hidden) this.listen();
         page.dataset.stack = 'live';
@@ -33,29 +37,31 @@ class StackModel extends HTMLElement {
     });
     if (!scene) return;
     this.scene = scene;
-    this.canvas.className = 'stack-canvas';
-    this.sheet.append(this.canvas);
-    scene.paint(colors());
+    life.addEventListener('abort', () => {
+      delete page.dataset.stack;
+      delete page.dataset.stackFlies;
+    });
     this.measure();
   }
 
-  /** Reads from the page where the model and the rows are. */
+  /** Reads from the page where the model and the columns are. */
   private measure(): void {
     const flies = roomy.matches && !still.matches;
+    const hostBox = this.host.getBoundingClientRect();
     const sheetBox = this.sheet.getBoundingClientRect();
     const model = this.drawing.firstElementChild!.getBoundingClientRect();
-    const rows = flies
+    const columns = flies
       ? this.docks.map((dock) => dock.firstElementChild!.getBoundingClientRect())
       : [];
-    const areas = [model, ...rows];
+    const areas = [model, ...columns];
     const left = Math.max(Math.min(...areas.map((area) => area.left)) - 12, sheetBox.left);
     const top = Math.max(Math.min(...areas.map((area) => area.top)) - 24, sheetBox.top);
     const right = Math.min(Math.max(...areas.map((area) => area.right)) + 12, sheetBox.right);
     const bottom = Math.min(Math.max(...areas.map((area) => area.bottom)) + 12, sheetBox.bottom);
 
     Object.assign(this.canvas.style, {
-      left: `${left - sheetBox.left - 1}px`,
-      top: `${top - sheetBox.top - 1}px`,
+      left: `${left - hostBox.left}px`,
+      top: `${top - hostBox.top}px`,
       width: `${right - left}px`,
       height: `${bottom - top}px`,
     });
@@ -65,9 +71,13 @@ class StackModel extends HTMLElement {
       y: model.top - top + (i * gap - sheet.y) * scale,
       scale,
     }));
-    const docks = rows.map((row): Place => {
-      const size = row.width / tile.width;
-      return { x: row.left - left - tile.x * size, y: row.top - top - tile.y * size, scale: size };
+    const docks = columns.map((column): Place => {
+      const size = column.width / tile.width;
+      return {
+        x: column.left - left - tile.x * size,
+        y: column.top - top - tile.y * size,
+        scale: size,
+      };
     });
     this.scene.arrange(
       { width: right - left, height: bottom - top, density: devicePixelRatio },
@@ -78,8 +88,8 @@ class StackModel extends HTMLElement {
 
     // The lowest slab leaves first, so that the model opens without crossing itself.
     const view = window.innerHeight;
-    this.trips = rows.map((_, i) => {
-      const landing = rows[0]!.top + rows[0]!.height / 2 + window.scrollY - 0.62 * view;
+    this.trips = columns.map((column, i) => {
+      const landing = column.top + column.height / 2 + window.scrollY - 0.62 * view;
       const to = landing - 0.09 * view * i;
       return { from: Math.max(to - 0.55 * view, 24), to };
     });
@@ -98,30 +108,30 @@ class StackModel extends HTMLElement {
   }
 
   private listen(): void {
-    const { scene } = this;
+    const { scene, life } = this;
     const sizes = new ResizeObserver(() => this.measure());
     sizes.observe(this.sheet);
-    sizes.observe(this);
-    still.addEventListener('change', () => this.measure());
-    dark.addEventListener('change', () => scene.paint(colors()));
-    window.addEventListener('scroll', () => this.travel(), { passive: true });
+    sizes.observe(this.host);
+    life.addEventListener('abort', () => sizes.disconnect());
+    still.addEventListener('change', () => this.measure(), { signal: life });
+    window.addEventListener('scroll', () => this.travel(), { passive: true, signal: life });
 
     this.button.hidden = false;
     this.button.addEventListener('click', () => this.tell());
 
     this.listenToHand();
     const names = this.steps.map((step) => step.querySelector('a')!);
-    const rows = this.docks.map((dock) => dock.closest('li')!);
-    for (const list of [names, rows]) {
+    const columns = this.docks.map((dock) => dock.closest('li')!);
+    for (const list of [names, columns]) {
       list.forEach((element, i) => {
         element.addEventListener('pointerenter', () => scene.hover(i));
         element.addEventListener('pointerleave', () => scene.hover(-1));
       });
     }
-    if (!still.matches) this.tellOnce();
+    if (!still.matches && !told) this.tellOnce();
   }
 
-  /** Drag to turn, point to lift a layer, press to go to its row. */
+  /** Drag to turn, point to lift a slab, press to go to its column. */
   private listenToHand(): void {
     const { scene, drawing } = this;
     let drag: { x: number; time: number; moved: number } | null = null;
@@ -170,6 +180,7 @@ class StackModel extends HTMLElement {
   }
 
   private tell(): void {
+    told = true;
     this.button.disabled = true;
     this.scene.tell(still.matches);
   }
@@ -189,15 +200,11 @@ class StackModel extends HTMLElement {
       { threshold: 0.7 },
     );
     seen.observe(this.drawing);
-    this.button.addEventListener(
-      'click',
-      () => {
-        clearTimeout(timer);
-        seen.disconnect();
-      },
-      { once: true },
-    );
+    const stop = () => {
+      clearTimeout(timer);
+      seen.disconnect();
+    };
+    this.button.addEventListener('click', stop, { once: true });
+    this.life.addEventListener('abort', stop);
   }
 }
-
-customElements.define('stack-model', StackModel);

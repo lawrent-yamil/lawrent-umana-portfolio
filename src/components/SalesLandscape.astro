@@ -3,11 +3,10 @@
  * Two years of sales of the 24 products as a landscape. The drawing is always there; where the
  * device can, a script turns it into a live model that opens each product as a chart.
  */
-import { faceMatrices, path, projection, type Point } from '../model/axonometry';
+import { path, projection, type Point } from '../model/axonometry';
 import { categories, products, sold, weekOf, weeks, type Category } from '../model/demand';
 import { categorySpots, plate, ridge, sheet, view, years, yearSpots } from '../model/landscape';
 import type { Lang } from '../site';
-import Live from './Live.astro';
 
 interface Props {
   lang: Lang;
@@ -69,7 +68,6 @@ const t = {
 }[lang];
 
 const at = projection(view.azimuth, view.elevation);
-const matrices = faceMatrices(view.azimuth, view.elevation);
 const draw = (points: Point[], close = true) => path(points, close, at);
 
 /** A ridge down to the ground. */
@@ -157,23 +155,9 @@ const { hint, error, worse, week, units, expected } = t;
         aria-hidden="true"
         focusable="false"
       >
-        <defs>
-          <pattern
-            id="cut-land-z"
-            href="#hatch-data"
-            patternTransform={`matrix(${matrices.z})`}
-          ></pattern>
-          <pattern
-            id="cut-land-x"
-            href="#hatch-data"
-            patternTransform={`matrix(${matrices.x})`}
-          ></pattern>
-        </defs>
         <path class="top" d={cover}></path>
-        <path class="top" d={front}></path>
-        <path class="top" d={side}></path>
-        <path fill="url(#cut-land-z)" d={front}></path>
-        <path fill="url(#cut-land-x)" d={side}></path>
+        <path class="front" d={front}></path>
+        <path class="right" d={side}></path>
         {products.map((_, i) => (
           <Fragment>
             <path class="wall" d={wall(i, 0, sold - 1)} />
@@ -263,7 +247,6 @@ const { hint, error, worse, week, units, expected } = t;
     </div>
   </details>
 </sales-landscape>
-<Live />
 
 <style>
   sales-landscape {
@@ -332,7 +315,17 @@ const { hint, error, worse, week, units, expected } = t;
     fill: var(--paper);
   }
 
+  .front {
+    fill: color-mix(in srgb, var(--ink) 6.6%, var(--paper));
+  }
+
+  .right {
+    fill: color-mix(in srgb, var(--ink) 14.6%, var(--paper));
+  }
+
   .top,
+  .front,
+  .right,
   .line {
     stroke: var(--ink);
   }

@@ -68,12 +68,10 @@ export function drawLayer(layer: Layer): string {
   const [x, y, z] = [slab.width / 2, -slab.height, slab.depth / 2];
   const front: Point[] = [[-x, 0, z], [x, 0, z], [x, y, z], [-x, y, z]];
   const side: Point[] = [[x, 0, z], [x, 0, -z], [x, y, -z], [x, y, z]];
-  const cut = (points: Point[], axis: 'x' | 'z') =>
-    `${face('t', points)}<path class="cut" fill="url(#cut-${layer}-${axis})" d="${path(points)}"/>`;
 
   return (
-    cut(front, 'z') +
-    cut(side, 'x') +
+    face('f', front) +
+    face('s', side) +
     face('t', [[-x, 0, -z], [x, 0, -z], [x, 0, z], [-x, 0, z]]) +
     backToFront(parts[layer])
       .map((part) => {

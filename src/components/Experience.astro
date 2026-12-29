@@ -1,11 +1,10 @@
 ---
 import cv from '../data/cv.json';
-import type { Lang, Layer } from '../site';
-import Core from './Core.astro';
+import type { Lang } from '../site';
 
 interface Props {
   lang: Lang;
-  /** Every point of each job. Without it, the one that sums it up and the layers it touched. */
+  /** Every point of each job. Without it, the one that sums it up and what it was built with. */
   full?: boolean;
 }
 
@@ -32,10 +31,12 @@ const { lang, full = false } = Astro.props;
               ))}
             </ul>
           ) : (
-            <p class="sum soft">{job.points[lang][job.highlight]}</p>
+            <>
+              <p class="sum soft">{job.points[lang][job.highlight]}</p>
+              <p class="tech">{job.tech}</p>
+            </>
           )}
         </div>
-        {!full && <Core lang={lang} through={job.layers as Layer[]} />}
       </li>
     ))
   }
@@ -47,6 +48,7 @@ const { lang, full = false } = Astro.props;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 500;
   }
 
@@ -56,7 +58,7 @@ const { lang, full = false } = Astro.props;
   }
 
   .sum {
-    margin-top: 0.6rem;
+    margin-top: 0.45rem;
   }
 
   ul {

@@ -8,9 +8,10 @@
 
 <style>
   .frame {
-    --mark: linear-gradient(var(--ink), var(--ink));
+    --mark: linear-gradient(var(--ink-soft), var(--ink-soft));
     position: relative;
-    border: 1px solid var(--ink);
+    isolation: isolate;
+    border: 1px solid var(--line-strong);
   }
 
   .frame::before {

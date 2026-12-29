@@ -20,7 +20,12 @@ const [day, night] = await Promise.all(
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset={night.srcSet.attribute} sizes={sizes} />
+  <source
+    data-scheme="dark"
+    media="(prefers-color-scheme: dark)"
+    srcset={night.srcSet.attribute}
+    sizes={sizes}
+  />
   <img
     src={day.src}
     srcset={day.srcSet.attribute}

@@ -246,107 +246,6 @@ const points = weeks.map((week, index) => ({
   }
 </forecast-chart>
 
-<script>
-  interface Point {
-    x: number;
-    date: string;
-    sold?: [number, string];
-    model?: [number, string];
-    average?: string;
-    range?: string;
-  }
-
-  class ForecastChart extends HTMLElement {
-    connectedCallback() {
-      const points: Point[] = JSON.parse(this.dataset.points ?? '[]');
-      const plot = this.querySelector<HTMLElement>('.plot')!;
-      const cursor = this.querySelector<HTMLElement>('.cursor')!;
-      const reading = this.querySelector<HTMLElement>('.reading')!;
-      const date = this.querySelector<HTMLElement>('[data-date]')!;
-      const dots = {
-        sold: cursor.querySelector<HTMLElement>('.sold')!,
-        model: cursor.querySelector<HTMLElement>('.model')!,
-      };
-      const rows = [...this.querySelectorAll<HTMLElement>('[data-row]')].map((row) => ({
-        row,
-        key: row.dataset.row as 'sold' | 'model' | 'average' | 'range',
-        name: row.querySelector('dt')!.textContent!.trim(),
-        value: row.querySelector('dd')!,
-      }));
-      let current = Number(this.dataset.start);
-
-      const show = (index: number) => {
-        current = Math.max(0, Math.min(points.length - 1, index));
-        const point = points[current];
-        const spoken = [`${this.dataset.week} ${point.date}`];
-        date.textContent = spoken[0];
-        for (const { row, key, name, value } of rows) {
-          const content = point[key];
-          const text = Array.isArray(content) ? content[1] : content;
-          row.hidden = text === undefined;
-          value.textContent = text ?? '';
-          if (text !== undefined) spoken.push(`${name}: ${text}`);
-        }
-        for (const key of ['sold', 'model'] as const) {
-          dots[key].hidden = !point[key];
-          dots[key].style.top = `${point[key]?.[0] ?? 0}%`;
-        }
-        cursor.style.left = `${point.x}%`;
-        cursor.hidden = false;
-        reading.hidden = false;
-        const room = plot.clientWidth - reading.offsetWidth;
-        const x = (point.x / 100) * plot.clientWidth;
-        const beside = x > reading.offsetWidth + 16 ? x - reading.offsetWidth - 14 : x + 14;
-        reading.style.left = `${Math.max(0, Math.min(room, beside))}px`;
-        plot.setAttribute('aria-valuenow', String(current));
-        plot.setAttribute('aria-valuetext', spoken.join(', '));
-      };
-
-      const hide = () => {
-        cursor.hidden = true;
-        reading.hidden = true;
-      };
-
-      plot.tabIndex = 0;
-      plot.setAttribute('role', 'slider');
-      plot.setAttribute('aria-label', this.dataset.label ?? '');
-      plot.setAttribute('aria-valuemin', '0');
-      plot.setAttribute('aria-valuemax', String(points.length - 1));
-      plot.setAttribute('aria-valuenow', String(current));
-
-      const follow = (event: PointerEvent) => {
-        const box = plot.getBoundingClientRect();
-        show(Math.round(((event.clientX - box.left) / box.width) * (points.length - 1)));
-      };
-      plot.addEventListener('pointermove', follow);
-      plot.addEventListener('pointerdown', follow);
-      plot.addEventListener('pointerleave', (event) => {
-        if (event.pointerType === 'mouse' && document.activeElement !== plot) hide();
-      });
-      plot.addEventListener('focus', () => {
-        if (plot.matches(':focus-visible')) show(current);
-      });
-      plot.addEventListener('blur', hide);
-      plot.addEventListener('keydown', (event) => {
-        const target = {
-          ArrowLeft: current - 1,
-          ArrowDown: current - 1,
-          ArrowRight: current + 1,
-          ArrowUp: current + 1,
-          Home: 0,
-          End: points.length - 1,
-        }[event.key];
-        if (event.key === 'Escape') hide();
-        if (target === undefined) return;
-        event.preventDefault();
-        show(target);
-      });
-    }
-  }
-
-  customElements.define('forecast-chart', ForecastChart);
-</script>
-
 <style>
   forecast-chart {
     display: block;
@@ -409,7 +308,7 @@ const points = weeks.map((week, index) => ({
 
   .plot {
     position: relative;
-    height: clamp(15rem, 34vw, 22rem);
+    height: clamp(14rem, 24vw, 19rem);
     border-bottom: 1px solid var(--ink-soft);
     cursor: crosshair;
     touch-action: pan-y;

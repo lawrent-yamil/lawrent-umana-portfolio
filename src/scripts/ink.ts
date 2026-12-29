@@ -1,6 +1,6 @@
 /**
- * Ink on paper for Three.js: flat faces, hairlines and section hatches in the colours of the page,
- * so that a live model looks like the SVG drawing it replaces.
+ * Ink on paper for Three.js: flat faces and hairlines in the colours of the page, so that a live
+ * model looks like the SVG drawing it replaces.
  */
 import {
   BufferGeometry,
@@ -111,85 +111,6 @@ export function solidMaterial(palette: Palette, lit: IUniform<number> = { value:
   });
 }
 
-/** Hatches of the four layers, in the order of `layers`. They match HatchDefs.astro. */
-export function hatchMaterial(palette: Palette, pattern: number, hot: IUniform<number>) {
-  return new ShaderMaterial({
-    ...behindLines,
-    uniforms: { ...palette.uniforms, hot },
-    defines: { PATTERN: pattern },
-    vertexShader: /* glsl */ `
-      varying vec2 at;
-      void main() {
-        at = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform vec3 paper, ink, accent;
-      uniform float hot;
-      varying vec2 at;
-
-      float cover(float distance, float radius, float pixel) {
-        return clamp(0.5 + (radius - distance) / pixel, 0.0, 1.0);
-      }
-
-      float stripes(float across, float period) {
-        float distance = abs(mod(across + 0.5 * period, period) - 0.5 * period);
-        return cover(distance, 0.5, fwidth(across));
-      }
-
-      float dot8(vec2 center) {
-        vec2 away = mod(at - center + 4.0, 8.0) - 4.0;
-        return cover(length(away), 1.1, 0.7 * length(fwidth(at)));
-      }
-
-      void main() {
-        #if PATTERN == 0
-          float drawn = stripes((at.x + at.y) / sqrt(2.0), 9.0 / sqrt(2.0));
-        #elif PATTERN == 1
-          float drawn = max(
-            stripes((at.x + at.y) / sqrt(2.0), 9.0 / sqrt(2.0)),
-            stripes((at.x - at.y) / sqrt(2.0), 9.0 / sqrt(2.0))
-          );
-        #elif PATTERN == 2
-          float drawn = stripes(at.y - 2.5, 5.0);
-        #else
-          float drawn = max(dot8(vec2(2.0)), dot8(vec2(6.0)));
-        #endif
-        gl_FragColor = vec4(mix(paper, mix(ink, accent, hot), drawn), 1.0);
-      }`,
-  });
-}
-
-/**
- * The four sides of a slab, hatched. The pattern falls where the drawing has it: SVG lays it on
- * the page as seen from `azimuth` and `elevation`, starting at the middle of the top.
- */
-export function hatchedSides(
-  [width, height, depth]: Point,
-  [azimuth, elevation]: readonly [number, number],
-  material: ShaderMaterial,
-): Mesh {
-  const [w, h, d] = [width / 2, height, depth / 2];
-  const [tanA, tanE] = [Math.tan(azimuth), Math.tan(elevation)];
-  const front = [d * tanA, (d * tanE) / Math.cos(azimuth)] as const;
-  const side = [-w / tanA, (-w * tanE) / Math.sin(azimuth)] as const;
-  const sketch = new Sketch();
-  const uv: number[] = [];
-  const add = (
-    [a, b, c, e]: readonly [Point, Point, Point, Point],
-    along: (at: Point) => number,
-    [u, v]: readonly [number, number],
-  ) => {
-    sketch.face([a, b, c, e], [0, 0, 0]);
-    for (const at of [a, b, c, a, c, e]) uv.push(along(at) + u, v - at[1]);
-  };
-  add([[-w, -h, d], [w, -h, d], [w, 0, d], [-w, 0, d]], ([x]) => x, front);
-  add([[w, -h, d], [w, -h, -d], [w, 0, -d], [w, 0, d]], ([, , z]) => -z, side);
-  add([[w, -h, -d], [-w, -h, -d], [-w, 0, -d], [w, 0, -d]], ([x]) => -x, front);
-  add([[-w, -h, -d], [-w, -h, d], [-w, 0, d], [-w, 0, -d]], ([, , z]) => z, side);
-  return sketch.solids(material, uv);
-}
-
 /** Lines that keep their width in CSS pixels at any scale. */
 export function lineMaterial(color: IUniform<Color>, linewidth: number): LineMaterial {
   const material = new LineMaterial({ linewidth });
@@ -251,11 +172,10 @@ export class Sketch {
     return this;
   }
 
-  solids(material: ShaderMaterial, uv?: number[]): Mesh {
+  solids(material: ShaderMaterial): Mesh {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
-    if (uv) geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
     return new Mesh(geometry, material);
   }
 

@@ -72,7 +72,11 @@ const zone = t.facts.length - 1;
               <dd class="soft">
                 {value}
                 {index === zone && (
-                  <span class="num" data-clock={t.now} data-locale={lang === 'es' ? 'es-CR' : 'en-US'} />
+                  <local-time
+                    class="num"
+                    data-label={t.now}
+                    data-locale={lang === 'es' ? 'es-CR' : 'en-US'}
+                  />
                 )}
               </dd>
             </div>
@@ -90,24 +94,6 @@ const zone = t.facts.length - 1;
   </section>
 </Base>
 
-<script>
-  const clock = document.querySelector<HTMLElement>('[data-clock]');
-  if (clock) {
-    const format = new Intl.DateTimeFormat(clock.dataset.locale, {
-      timeZone: 'America/Costa_Rica',
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-    const update = () => {
-      // Spanish times end in "p. m.", which already closes the sentence.
-      const time = format.format(new Date()).replace(/\.?$/, '.');
-      clock.textContent = `${clock.dataset.clock} ${time}`;
-    };
-    update();
-    setInterval(update, 15_000);
-  }
-</script>
-
 <style>
   dl {
     max-width: 44rem;
@@ -117,8 +103,8 @@ const zone = t.facts.length - 1;
   dl > div {
     display: grid;
     gap: 0.1rem 1.5rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--line-strong);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
   }
 
   dt {

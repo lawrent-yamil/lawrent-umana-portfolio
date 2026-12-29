@@ -38,21 +38,21 @@ export const inventory = {
   api: 'https://inventory-forecast-api-faru.onrender.com/docs',
 } as const;
 
-/** The four layers of the cross section, from what the user touches to what runs it. */
-export const layers = ['interface', 'logic', 'data', 'infrastructure'] as const;
+/** The four parts of a system, from what people see to where it runs. */
+export const layers = ['frontend', 'backend', 'databases', 'cloud'] as const;
 export type Layer = (typeof layers)[number];
 
 export const layerNames: Record<Lang, Record<Layer, string>> = {
   en: {
-    interface: 'Interface',
-    logic: 'Application logic',
-    data: 'Data',
-    infrastructure: 'Infrastructure',
+    frontend: 'Frontend',
+    backend: 'Backend',
+    databases: 'Databases',
+    cloud: 'Cloud and DevOps',
   },
   es: {
-    interface: 'Interfaz',
-    logic: 'Lógica de aplicación',
-    data: 'Datos',
-    infrastructure: 'Infraestructura',
+    frontend: 'Frontend',
+    backend: 'Backend',
+    databases: 'Bases de datos',
+    cloud: 'Cloud y DevOps',
   },
 };

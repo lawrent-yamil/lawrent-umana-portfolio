@@ -18,11 +18,7 @@
           }
         }
       ],
-      "layers": [
-        "interface",
-        "logic",
-        "data"
-      ],
+      "tech": "Next.js, TypeScript, Python, FastAPI, PostgreSQL, Scikit-Learn",
       "highlight": 0,
       "points": {
         "en": [
@@ -53,10 +49,7 @@
           }
         }
       ],
-      "layers": [
-        "logic",
-        "infrastructure"
-      ],
+      "tech": "MuleSoft, GitLab CI/CD, Azure DevOps, Azure, Linux, ELK Stack, New Relic, Dynatrace",
       "highlight": 2,
       "points": {
         "en": [
@@ -87,12 +80,7 @@
           }
         }
       ],
-      "layers": [
-        "interface",
-        "logic",
-        "data",
-        "infrastructure"
-      ],
+      "tech": "React, TypeScript, Astro, Node.js, NestJS, Python, PostgreSQL, MongoDB, Docker, GitLab CI/CD",
       "highlight": 0,
       "points": {
         "en": [
@@ -139,11 +127,7 @@
           }
         }
       ],
-      "layers": [
-        "interface",
-        "logic",
-        "data"
-      ],
+      "tech": "Next.js, TypeScript, C#, Oracle, SQL Server",
       "highlight": 0,
       "points": {
         "en": [
@@ -172,9 +156,7 @@
           }
         }
       ],
-      "layers": [
-        "logic"
-      ],
+      "tech": "Python, BeautifulSoup, Requests",
       "highlight": 0,
       "points": {
         "en": [

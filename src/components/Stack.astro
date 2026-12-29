@@ -1,0 +1,126 @@
+---
+/** The four parts of a system side by side, each one under its drawing. */
+import logos from '../assets/logos.svg?url';
+import { layerNames, type Lang, type Layer } from '../site';
+import Slab from './Slab.astro';
+
+interface Props {
+  lang: Lang;
+  parts: {
+    layer: Layer;
+    /** Each logo is a symbol of assets/logos.svg. */
+    tech?: { name: string; logo: string }[];
+    /** Or a line that says where it runs, and what it is made of. */
+    note?: string;
+    text?: string;
+  }[];
+}
+
+const { lang, parts } = Astro.props;
+const told = parts.some(({ text }) => text);
+---
+
+<ol class:list={{ told }}>
+  {
+    parts.map(({ layer, tech, note, text }) => (
+      <li id={`stack-${layer}`}>
+        <div class="dock" data-dock>
+          <Slab layer={layer} />
+        </div>
+        <h3>{layerNames[lang][layer]}</h3>
+        {note && <p class="note">{note}</p>}
+        {text && <p class="soft">{text}</p>}
+        {tech && (
+          <ul>
+            {tech.map(({ name, logo }) => (
+              <li>
+                <svg width="20" height="20" aria-hidden="true" focusable="false">
+                  <use href={`${logos}#${logo}`} />
+                </svg>
+                {name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  ol > li {
+    padding: 1.25rem clamp(0.875rem, 2.5vw, 1.5rem) 1.75rem;
+    scroll-margin-top: 20vh;
+    /* Drawn outside each cell so the outer edges never double the frame. */
+    box-shadow:
+      1px 0 0 var(--line),
+      0 1px 0 var(--line);
+  }
+
+  .dock {
+    max-width: 13rem;
+    margin: 0 0 0.75rem -0.5rem;
+  }
+
+  h3 {
+    font-size: var(--title-xs);
+  }
+
+  p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .note {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+
+  ul li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  ul svg {
+    flex: none;
+  }
+
+  /* Sentences need more room than names, so on a phone they go beside the drawing. */
+  @media (max-width: 40rem) {
+    .told {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .told > li {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .told .dock {
+      grid-row: 1 / span 3;
+      margin: 0;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

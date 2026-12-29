@@ -1,5 +1,5 @@
 /**
- * The four layers of a system as solids on a slab. Units are pixels at scale 1. The origin of
+ * The four parts of a system as solids on a slab. Units are pixels at scale 1. The origin of
  * each layer is the centre of the top face of its slab.
  */
 import type { Layer } from '../site';
@@ -87,7 +87,7 @@ const containers: [Point, Point][] = [
 
 export const parts: Record<Layer, readonly Part[]> = {
   /* A browser window with a chart, and a phone with the button that starts everything. */
-  interface: [
+  frontend: [
     box([-32, 0, 0], [148, 5, 128]),
     box([-32, 5, -54], [148, 3, 20]),
     ...[-96, -86, -76].map(
@@ -110,7 +110,7 @@ export const parts: Record<Layer, readonly Part[]> = {
   ],
 
   /* An API gateway, the service with the rules and the modules it talks to. */
-  logic: [
+  backend: [
     box([82, 0, 36], [36, 14, 32]),
     box([82, 0, 8], [6, 3, 24]),
     box([54, 0, -1], [50, 3, 6]),
@@ -130,7 +130,7 @@ export const parts: Record<Layer, readonly Part[]> = {
   ],
 
   /* A table that gets one more row, and the databases behind it. */
-  data: [
+  databases: [
     box([-46, 0, 14], [120, 5, 116]),
     ...[-28, -12, 4, 20, 36].map((z) => stroke([-106, 5, z], [14, 5, z])),
     ...[-76, -28].map((x) => stroke([x, 5, -44], [x, 5, 72])),
@@ -142,7 +142,7 @@ export const parts: Record<Layer, readonly Part[]> = {
   ],
 
   /* Servers, containers and the pipeline that every change goes through. */
-  infrastructure: [
+  cloud: [
     ...racks.flatMap(([at, size]) => [box(at, size), ...slots(at, size, 9)]),
     ...containers.flatMap(([at, size]) => [box(at, size), ...ribs(at, size)]),
     box([0, 0, 46], [212, 3, 12]),
@@ -150,22 +150,22 @@ export const parts: Record<Layer, readonly Part[]> = {
   ],
 };
 
-/** Route of a sale: from the button down to the infrastructure and back up to the chart. */
+/** Route of a sale: from the button down to the servers and back up to the chart. */
 export const route: readonly { layer: Layer; at: Point }[] = [
-  { layer: 'interface', at: [82, 12, 36] },
-  { layer: 'logic', at: [82, 14, 36] },
-  { layer: 'logic', at: [82, 14, 20] },
-  { layer: 'logic', at: [82, 4, 20] },
-  { layer: 'logic', at: [82, 4, -1] },
-  { layer: 'logic', at: [29, 4, -1] },
-  { layer: 'logic', at: [29, 32, -1] },
-  { layer: 'logic', at: [0, 38, -1] },
-  { layer: 'data', at: [0, 10, 28] },
-  { layer: 'data', at: [30, 10, 28] },
-  { layer: 'data', at: [30, 50, 27] },
-  { layer: 'data', at: [66, 50, 26] },
-  { layer: 'infrastructure', at: [78, 20, 46] },
-  { layer: 'infrastructure', at: [-78, 20, 46] },
-  { layer: 'interface', at: [-57, 6, 56] },
-  { layer: 'interface', at: [28, 6, 56] },
+  { layer: 'frontend', at: [82, 12, 36] },
+  { layer: 'backend', at: [82, 14, 36] },
+  { layer: 'backend', at: [82, 14, 20] },
+  { layer: 'backend', at: [82, 4, 20] },
+  { layer: 'backend', at: [82, 4, -1] },
+  { layer: 'backend', at: [29, 4, -1] },
+  { layer: 'backend', at: [29, 32, -1] },
+  { layer: 'backend', at: [0, 38, -1] },
+  { layer: 'databases', at: [0, 10, 28] },
+  { layer: 'databases', at: [30, 10, 28] },
+  { layer: 'databases', at: [30, 50, 27] },
+  { layer: 'databases', at: [66, 50, 26] },
+  { layer: 'cloud', at: [78, 20, 46] },
+  { layer: 'cloud', at: [-78, 20, 46] },
+  { layer: 'frontend', at: [-57, 6, 56] },
+  { layer: 'frontend', at: [28, 6, 56] },
 ];

@@ -1,8 +1,8 @@
 ---
 import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
-import HatchDefs from '../components/HatchDefs.astro';
 import Header from '../components/Header.astro';
+import Theme from '../components/Theme.astro';
 import { profile, routes, site, type Lang, type Page } from '../site';
 
 interface Props {
@@ -19,22 +19,10 @@ const { lang, page, title, description, image, jsonLd } = Astro.props;
 const url = page && site + routes[page][lang];
 const ogImage = site + (image ?? `/og/home-${lang}.png`);
 const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
-
-/**
- * The browser gets the next page ready while the visitor is still pointing at its link, so it opens
- * at once. The ones that do not know these rules skip them.
- */
-const where = {
-  and: [
-    { href_matches: '/*' },
-    { not: { href_matches: '/*.pdf' } },
-    { not: { selector_matches: '[href^="#"], [aria-current="page"]' } },
-  ],
-};
-const ahead = {
-  prefetch: [{ where, eagerness: 'eager' }],
-  prerender: [{ where, eagerness: 'moderate' }],
-};
+const themes = [
+  { scheme: 'light', paper: '#eef0e8' },
+  { scheme: 'dark', paper: '#16180f' },
+];
 ---
 
 <!doctype html>
@@ -45,8 +33,17 @@ const ahead = {
     <slot name="head" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#eef0e8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#16180f" media="(prefers-color-scheme: dark)" />
+    {
+      themes.map(({ scheme, paper }) => (
+        <meta
+          name="theme-color"
+          content={paper}
+          media={`(prefers-color-scheme: ${scheme})`}
+          data-scheme={scheme}
+        />
+      ))
+    }
+    <Theme />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {
@@ -75,29 +72,33 @@ const ahead = {
     <Font cssVariable="--font-plex-sans" preload />
     <Font cssVariable="--font-plex-mono" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    <script is:inline type="speculationrules" set:html={JSON.stringify(ahead)} />
     <script is:inline>
       // On a first visit, what is far below waits until the text shows and is then laid out part by
       // part. A reload or a link to a section needs the exact place, so there nothing waits.
       if (performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !location.hash) {
-        document.documentElement.dataset.first = '';
+        const { dataset } = document.documentElement;
+        dataset.first = '';
         addEventListener('load', async () => {
           for (const section of document.querySelectorAll('.section')) {
             await new Promise((next) => (window.requestIdleCallback ?? setTimeout)(next));
             section.style.contentVisibility = 'visible';
           }
+          delete dataset.first;
         });
       }
     </script>
   </head>
   <body>
     <a class="skip" href="#content">{skip}</a>
-    <HatchDefs />
     <Header lang={lang} page={page} />
     <main id="content" tabindex="-1">
       <slot />
     </main>
     <Footer lang={lang} />
+    <p class="hidden-text" aria-live="polite" data-news></p>
+    <script>
+      import '../scripts/site';
+    </script>
   </body>
 </html>
 
@@ -105,43 +106,41 @@ const ahead = {
   :root {
     color-scheme: light dark;
 
-    --paper: #eef0e8;
-    --paper-dim: #e6e9de;
-    --ink: #15181a;
-    --ink-soft: #5b6058;
-    --accent: #93641a;
-    --accent-ink: #6b4a14;
-    --accent-wash: rgb(147 100 26 / 0.14);
-    --line: #cbcfc0;
-    --line-strong: #b7bca9;
+    --paper: light-dark(#eef0e8, #16180f);
+    --paper-dim: light-dark(#e6e9de, #1c1e14);
+    --ink: light-dark(#15181a, #f5f6ef);
+    --ink-soft: light-dark(#5b6058, #bbc0af);
+    --accent: light-dark(#93641a, #e3b15c);
+    --accent-ink: light-dark(#6b4a14, #eac27c);
+    --accent-wash: light-dark(rgb(147 100 26 / 0.14), rgb(227 177 92 / 0.16));
+    --line: light-dark(#cbcfc0, #383b2c);
+    --line-strong: light-dark(#b7bca9, #494d39);
 
     --display: var(--font-fraunces);
     --body: var(--font-plex-sans);
     --mono: var(--font-plex-mono);
 
     --text-sm: 0.875rem;
-    --text-md: 1.0625rem;
-    --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
-    --title-sm: 1.375rem;
-    --title-md: clamp(1.75rem, 1.35rem + 1.8vw, 2.625rem);
-    --title-lg: clamp(2.5rem, 1.5rem + 4.6vw, 4.75rem);
+    --text-md: 1rem;
+    --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --title-xs: 1.0625rem;
+    --title-sm: 1.1875rem;
+    --title-md: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    --title-lg: clamp(1.875rem, 1.25rem + 1.6vw, 2.75rem);
 
     --wrap: 70rem;
     --gutter: clamp(1.25rem, 4vw, 2rem);
-    --section: clamp(4rem, 2.5rem + 6vw, 7rem);
+    --section: clamp(3rem, 2rem + 4vw, 5rem);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #16180f;
-      --paper-dim: #1c1e14;
-      --ink: #f5f6ef;
-      --ink-soft: #bbc0af;
-      --accent: #e3b15c;
-      --accent-ink: #eac27c;
-      --accent-wash: rgb(227 177 92 / 0.16);
-      --line: #383b2c;
-      --line-strong: #494d39;
+  /* The visitor's choice. Paper is always light. */
+  @media screen {
+    [data-theme='light'] {
+      color-scheme: light;
+    }
+
+    [data-theme='dark'] {
+      color-scheme: dark;
     }
   }
 
@@ -156,7 +155,8 @@ const ahead = {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: 1.5rem;
+    /* Room for the bar that stays at the top. */
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -189,7 +189,7 @@ const ahead = {
   }
 
   h2 {
-    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   }
 
   h3 {
@@ -268,54 +268,42 @@ const ahead = {
     }
   }
 
-  /* Dated entries: date in the margin, text on the same line as the rail, layers at the end. */
+  /* Dated entries: date in the margin, text on the same line as the rail. */
   .entries {
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--line-strong);
   }
 
   .entries > li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.35rem 1.25rem;
-    padding-block: 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 1.5rem;
     border-bottom: 1px solid var(--line-strong);
     break-inside: avoid;
   }
 
   .entries .entry {
-    grid-column: 1;
     max-width: 42rem;
   }
 
-  .entries .core {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .tech {
+    margin-top: 0.6rem;
+    font-size: var(--text-sm);
+    line-height: 1.5;
   }
 
   .date {
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
+    line-height: 1.7;
     font-variant-numeric: tabular-nums lining-nums;
     color: var(--accent-ink);
   }
 
   @media (min-width: 56rem) {
     .entries > li {
-      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
       column-gap: clamp(2rem, 5vw, 4.5rem);
-      padding-block: 2.25rem;
-    }
-
-    .entries .date {
-      padding-top: 0.3rem;
-    }
-
-    .entries .entry {
-      grid-column: 2;
-    }
-
-    .entries .core {
-      grid-column: 3;
-      grid-row: 1;
+      padding-block: 1.75rem;
     }
   }
 
@@ -335,8 +323,8 @@ const ahead = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.875rem;
-    padding: 0.6rem 1.35rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1.1rem;
     border: 1px solid var(--ink);
     font: 500 0.9375rem/1.3 var(--body);
     text-align: center;
@@ -363,7 +351,13 @@ const ahead = {
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.625rem;
+  }
+
+  @media (pointer: coarse) {
+    .button {
+      min-height: 2.75rem;
+    }
   }
 
   @media (max-width: 30rem) {
@@ -389,7 +383,7 @@ const ahead = {
     position: absolute;
     left: var(--gutter);
     top: 0;
-    z-index: 10;
+    z-index: 30;
     padding: 0.75rem 1rem;
     background: var(--ink);
     color: var(--paper);
@@ -398,6 +392,16 @@ const ahead = {
 
   .skip:focus {
     transform: none;
+  }
+
+  /* Another page, language or theme comes in with a short fade that does not stop the hand. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.15s;
   }
 
   @media print {

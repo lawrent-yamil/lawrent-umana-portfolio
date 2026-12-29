@@ -1,12 +1,10 @@
 ---
 import dashboardDark from '../assets/inventory/dashboard-dark.png';
 import dashboardLight from '../assets/inventory/dashboard-light.png';
-import Core from '../components/Core.astro';
-import CoreLegend from '../components/CoreLegend.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ThemedShot from '../components/ThemedShot.astro';
 import Base from '../layouts/Base.astro';
-import { inventory, routes, type Lang, type Layer } from '../site';
+import { inventory, routes, type Lang } from '../site';
 
 interface Props {
   lang: Lang;
@@ -41,7 +39,6 @@ const t = {
         by: 'H5 Industrial S.A.',
         text: 'Stock control, route management, task management by department, and sales and product analytics with regression models that look for patterns in sales and production data. I built the four from end to end in under 6 months.',
         stack: 'Next.js, TypeScript, Python, FastAPI, Scikit-Learn, PostgreSQL',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Deployment pipelines for more than 15 MuleSoft applications',
@@ -49,7 +46,6 @@ const t = {
         by: 'Cap4 Lab S.A.',
         text: 'CI/CD pipelines that deploy the integrations to Dev, QA and Production.',
         stack: 'GitLab CI/CD, Azure DevOps, MuleSoft, Azure, Linux',
-        through: ['logic', 'infrastructure'],
       },
       {
         name: 'Enterprise server management system',
@@ -57,7 +53,6 @@ const t = {
         by: 'Grupo Pasquí',
         text: 'Built from end to end during my internship, for the systems architects and the infrastructure team.',
         stack: 'Next.js, TypeScript, C# APIs, Oracle',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Internal social platform for the Ministry of Public Education',
@@ -65,7 +60,6 @@ const t = {
         by: 'Future Technologies CR',
         text: 'A project we won and delivered at the company I co-founded. Approximately 1,000 people used it.',
         stack: 'NestJS, Next.js, TypeScript, PostgreSQL, JWT authentication',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Data extraction pipeline',
@@ -73,7 +67,6 @@ const t = {
         by: 'CENECOOP',
         text: 'It replaced a manual process. I also automated the periodic delivery of the reports by email.',
         stack: 'Python, BeautifulSoup, Requests',
-        through: ['logic'],
       },
     ],
     contact: 'Do you want details about any of them?',
@@ -105,7 +98,6 @@ const t = {
         by: 'H5 Industrial S.A.',
         text: 'Control de stock, gestión de rutas, gestión de tareas por departamento, y análisis de ventas y productos con modelos de regresión que buscan patrones en datos de ventas y producción. Construí los cuatro de punta a punta en menos de 6 meses.',
         stack: 'Next.js, TypeScript, Python, FastAPI, Scikit-Learn, PostgreSQL',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Pipelines de despliegue para más de 15 aplicaciones MuleSoft',
@@ -113,7 +105,6 @@ const t = {
         by: 'Cap4 Lab S.A.',
         text: 'Pipelines de CI/CD que despliegan las integraciones en Dev, QA y Producción.',
         stack: 'GitLab CI/CD, Azure DevOps, MuleSoft, Azure, Linux',
-        through: ['logic', 'infrastructure'],
       },
       {
         name: 'Sistema de gestión de servidores empresariales',
@@ -121,7 +112,6 @@ const t = {
         by: 'Grupo Pasquí',
         text: 'Lo desarrollé de punta a punta durante mi práctica, para los arquitectos de sistemas y el equipo de infraestructura.',
         stack: 'Next.js, TypeScript, APIs en C#, Oracle',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Plataforma social interna del Ministerio de Educación Pública',
@@ -129,7 +119,6 @@ const t = {
         by: 'Future Technologies CR',
         text: 'Un proyecto que ganamos y desarrollamos en la empresa que cofundé. La usaron aproximadamente 1,000 personas.',
         stack: 'NestJS, Next.js, TypeScript, PostgreSQL, autenticación JWT',
-        through: ['interface', 'logic', 'data'],
       },
       {
         name: 'Pipeline de extracción de datos',
@@ -137,7 +126,6 @@ const t = {
         by: 'CENECOOP',
         text: 'Reemplazó un proceso manual. También automaticé el envío periódico de los reportes por correo.',
         stack: 'Python, BeautifulSoup, Requests',
-        through: ['logic'],
       },
     ],
     contact: '¿Quieres más detalles de alguno?',
@@ -167,7 +155,7 @@ const t = {
         <h2><a href={routes.inventory[lang]}>Inventory Demand Forecasting</a></h2>
         <p class="by">{t.inventory.kind}</p>
         <p class="soft">{t.inventory.text}</p>
-        <p class="stack soft"><strong>{t.built}</strong> {t.inventory.stack}</p>
+        <p class="tech"><strong>{t.built}</strong> {t.inventory.stack}</p>
         <div class="buttons">
           <a class="button main" href={routes.inventory[lang]}>{t.inventory.how}</a>
           <a class="button" href={inventory.demo}>{t.inventory.demo}</a>
@@ -180,21 +168,19 @@ const t = {
   <section class="section">
     <div class="wrap">
       <h2>{t.company}</h2>
-      <CoreLegend lang={lang} />
       <ol class="entries">
         {
-          t.items.map(({ name, date, by, text, stack, through }) => (
+          t.items.map(({ name, date, by, text, stack }) => (
             <li>
               <p class="date">{date}</p>
               <div class="entry">
                 <h3>{name}</h3>
                 <p class="by">{by}</p>
                 <p class="soft">{text}</p>
-                <p class="stack soft">
+                <p class="tech">
                   <strong>{t.built}</strong> {stack}
                 </p>
               </div>
-              <Core lang={lang} through={through as Layer[]} />
             </li>
           ))
         }
@@ -210,23 +196,18 @@ const t = {
   }
 
   .by {
+    font-size: 0.9375rem;
     font-weight: 500;
   }
 
-  .stack {
-    margin-top: 0.75rem;
-    font-size: 0.9375rem;
-  }
-
-  .stack strong {
-    margin-right: 0.35rem;
+  strong {
+    margin-right: 0.25rem;
     font-weight: 600;
-    color: var(--ink);
   }
 
   .public {
     display: grid;
-    gap: 1.75rem clamp(1.5rem, 4vw, 3rem);
+    gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
   }
 
   .public h2 {
@@ -243,23 +224,27 @@ const t = {
   }
 
   .public .soft {
-    margin-top: 0.9rem;
+    margin-top: 0.75rem;
   }
 
   .public .buttons {
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
   }
 
   .shot {
     display: block;
   }
 
-  .entry .by + .soft {
-    margin-top: 0.6rem;
+  .entry .soft {
+    margin-top: 0.45rem;
+  }
+
+  ol {
+    margin-top: 1.25rem;
   }
 
   .end {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 
   @media (min-width: 60rem) {
