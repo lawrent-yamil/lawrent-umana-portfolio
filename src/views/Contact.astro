@@ -96,7 +96,6 @@ const zone = t.facts.length - 1;
 
 <style>
   dl {
-    max-width: 44rem;
     border-top: 1px solid var(--line-strong);
   }
 
@@ -108,7 +107,11 @@ const zone = t.facts.length - 1;
   }
 
   dt {
-    font-weight: 600;
+    font-weight: 500;
+  }
+
+  dd {
+    max-width: var(--measure);
   }
 
   @media (min-width: 40rem) {

@@ -1,15 +1,80 @@
 /** Connects the live model with the page: where it is, what the visitor does, what it answers. */
 import { gap, sheet, tile } from '../model/stack';
 import type { Calls } from './calls';
-import { clamp } from './ease';
+import { clamp, mix, ramp } from './ease';
 import { LiveDrawing, perform, still } from './live';
-import type { Place, StackScene } from './stack-scene';
+import type { Flight, Place, StackScene } from './stack-scene';
 
-const roomy = matchMedia('(min-width: 66rem)');
 const page = document.documentElement;
 
 /** The story starts by itself once in each visit. */
 let told = false;
+
+const home: Flight = { turn: 0, shift: 0, down: 0 };
+
+/** The way of a slab from the model to its place in the stack. */
+interface Trip {
+  /** Scroll position where it leaves. */
+  from: number;
+  at(scroll: number): Flight;
+}
+
+/** Heights on the page of what the trips depend on. */
+interface Heights {
+  /** The end of the model, and its slabs. */
+  end: number;
+  homes: number[];
+  docks: number[];
+  view: number;
+}
+
+/** Side by side: the lowest slab leaves first, so that the model opens without crossing itself. */
+function spread({ homes, docks, view }: Heights): Trip[] {
+  return docks.map((dock, i) => {
+    const landing = dock - (0.62 + 0.09 * i) * view;
+    const soonest = 24 + 0.03 * (docks.length - 1 - i) * view;
+    const from = Math.max(landing - 0.55 * view, soonest);
+    const to = Math.max(landing, from + 0.2 * view);
+    return {
+      from,
+      at(scroll) {
+        const turn = ramp(from, to, scroll);
+        // Along an arc: first down, beside the words, and then across, under them.
+        const angle = (turn * Math.PI) / 2;
+        return { turn, shift: 1 - Math.cos(angle), down: Math.sin(angle) * (dock - homes[i]!) };
+      },
+    };
+  });
+}
+
+/**
+ * One under another: the model goes down with the reader, `step` pixels between its slabs, and
+ * leaves each one when its row gets to the middle of the screen.
+ */
+function descend({ end, homes, docks, view }: Heights, step: number): Trip[] {
+  const line = 0.56 * view;
+  const from = Math.max(Math.min(end - 0.75 * view, docks[0]! - line - 0.3 * view), 24);
+  const stops = [from];
+  for (const dock of docks) stops.push(Math.max(dock - line, stops.at(-1)! + 0.1 * view));
+  // They get to their width before they reach the lists.
+  const slim = mix(from, stops[1]!, 0.75);
+  return docks.map((_, i) => {
+    const start = homes[i]!;
+    const heights = [start, ...docks.slice(0, i + 1).map((dock, row) => dock + step * (i - row))];
+    return {
+      from,
+      at(scroll) {
+        const next = clamp(stops.filter((stop) => stop <= scroll).length, 1, i + 1);
+        const t = clamp((scroll - stops[next - 1]!) / (stops[next]! - stops[next - 1]!));
+        return {
+          turn: ramp(from, stops[i + 1]!, scroll),
+          shift: ramp(from, slim, scroll),
+          down: mix(heights[next - 1]!, heights[next]!, t) - start,
+        };
+      },
+    };
+  });
+}
 
 export default class StackModel extends LiveDrawing {
   private readonly scene!: Calls<StackScene>;
@@ -20,8 +85,9 @@ export default class StackModel extends LiveDrawing {
   private readonly steps = [...this.host.querySelectorAll('li')];
   private readonly docks = [...this.sheet.querySelectorAll<HTMLElement>('[data-dock]')];
 
-  /** Scroll positions where each slab leaves the model and lands on its column. */
-  private trips: { from: number; to: number }[] = [];
+  private trips: Trip[] = [];
+  /** Pixels between the slabs of the model. */
+  private gap = 1;
 
   constructor(host: HTMLElement, life: AbortSignal) {
     super(host, life);
@@ -44,16 +110,16 @@ export default class StackModel extends LiveDrawing {
     this.measure();
   }
 
-  /** Reads from the page where the model and the columns are. */
+  /** Reads from the page where the model and the parts of the stack are. */
   private measure(): void {
-    const flies = roomy.matches && !still.matches;
+    const flies = !still.matches;
     const hostBox = this.host.getBoundingClientRect();
     const sheetBox = this.sheet.getBoundingClientRect();
     const model = this.drawing.firstElementChild!.getBoundingClientRect();
-    const columns = flies
+    const tiles = flies
       ? this.docks.map((dock) => dock.firstElementChild!.getBoundingClientRect())
       : [];
-    const areas = [model, ...columns];
+    const areas = [model, ...tiles];
     const left = Math.max(Math.min(...areas.map((area) => area.left)) - 12, sheetBox.left);
     const top = Math.max(Math.min(...areas.map((area) => area.top)) - 24, sheetBox.top);
     const right = Math.min(Math.max(...areas.map((area) => area.right)) + 12, sheetBox.right);
@@ -71,11 +137,11 @@ export default class StackModel extends LiveDrawing {
       y: model.top - top + (i * gap - sheet.y) * scale,
       scale,
     }));
-    const docks = columns.map((column): Place => {
-      const size = column.width / tile.width;
+    const docks = tiles.map((area): Place => {
+      const size = area.width / tile.width;
       return {
-        x: column.left - left - tile.x * size,
-        y: column.top - top - tile.y * size,
+        x: area.left - left - tile.x * size,
+        y: area.top - top - tile.y * size,
         scale: size,
       };
     });
@@ -86,24 +152,31 @@ export default class StackModel extends LiveDrawing {
     );
     page.toggleAttribute('data-stack-flies', flies);
 
-    // The lowest slab leaves first, so that the model opens without crossing itself.
-    const view = window.innerHeight;
-    this.trips = columns.map((column, i) => {
-      const landing = column.top + column.height / 2 + window.scrollY - 0.62 * view;
-      const to = landing - 0.09 * view * i;
-      return { from: Math.max(to - 0.55 * view, 24), to };
-    });
+    const start = top + window.scrollY;
+    const heights: Heights = {
+      end: model.bottom + window.scrollY,
+      homes: homes.map(({ y }) => start + y),
+      docks: docks.map(({ y }) => start + y),
+      view: window.innerHeight,
+    };
+    const rows = tiles.length > 1 && tiles[1]!.top >= tiles[0]!.bottom;
+    this.gap = gap * scale;
+    this.trips = rows ? descend(heights, 1.15 * gap * docks[0]!.scale) : spread(heights);
     this.travel(true);
+  }
+
+  /** Whether every slab is still on the model. */
+  private get whole(): boolean {
+    return this.trips.every(({ from }) => window.scrollY <= from);
   }
 
   /** Sends each slab where the scroll says. */
   private travel(now = false): void {
-    const flights = this.steps.map((_, i) => {
-      const trip = this.trips[i];
-      if (!trip) return 0;
-      return clamp((window.scrollY - trip.from) / (trip.to - trip.from));
-    });
-    this.steps.forEach((step, i) => step.style.setProperty('--gone', `${2 * flights[i]!}`));
+    const { scrollY } = window;
+    const flights = this.steps.map((_, i) => this.trips[i]?.at(scrollY) ?? home);
+    flights.forEach(({ down }, i) =>
+      this.steps[i]!.style.setProperty('--gone', `${clamp((2 * down) / this.gap)}`),
+    );
     this.scene.fly(flights, now);
   }
 
@@ -117,7 +190,11 @@ export default class StackModel extends LiveDrawing {
     window.addEventListener('scroll', () => this.travel(), { passive: true, signal: life });
 
     this.button.hidden = false;
-    this.button.addEventListener('click', () => this.tell());
+    this.button.addEventListener('click', () => {
+      // The slabs come back to the model before the sale goes through them.
+      if (!this.whole) window.scrollTo({ top: Math.min(...this.trips.map(({ from }) => from)) });
+      this.tell();
+    });
 
     this.listenToHand();
     const names = this.steps.map((step) => step.querySelector('a')!);
@@ -185,17 +262,20 @@ export default class StackModel extends LiveDrawing {
     this.scene.tell(still.matches);
   }
 
-  /** The story starts by itself once, when most of the model is in view. */
+  /** The story starts by itself once, when the model is whole and most of it is in view. */
   private tellOnce(): void {
     let timer = 0;
+    const wait = () => {
+      timer = window.setTimeout(() => {
+        if (!this.whole) return wait();
+        seen.disconnect();
+        this.tell();
+      }, 700);
+    };
     const seen = new IntersectionObserver(
       ([entry]) => {
         clearTimeout(timer);
-        if (!entry?.isIntersecting) return;
-        timer = window.setTimeout(() => {
-          seen.disconnect();
-          this.tell();
-        }, 700);
+        if (entry?.isIntersecting) wait();
       },
       { threshold: 0.7 },
     );

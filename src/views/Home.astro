@@ -22,7 +22,7 @@ const t = {
     title: 'Lawrent Umaña Jimenes, Full Stack Developer',
     description:
       'Full Stack Developer in Costa Rica with 4 years of experience. React, Next.js, NestJS, Python, PostgreSQL and MuleSoft. Projects, experience and CV.',
-    available: 'Available for remote work',
+    role: 'Full Stack Developer',
     intro:
       'I build systems end to end, from the frontend to the servers. Currently focused on AI assisted full stack development and systems integration.',
     projects: 'View projects',
@@ -34,13 +34,14 @@ const t = {
       cloud: 'It all runs in containers, and every change is tested before it is deployed.',
     },
     facts: [
-      { label: 'Role', value: 'Full Stack Developer' },
+      { label: 'Available for', value: 'Remote work', now: true },
       { label: 'Based in', value: 'San José, Costa Rica' },
       { label: 'Experience', value: '4 years' },
       { label: 'Languages', value: 'Spanish, English (B2)' },
     ],
     stack: 'What I work with.',
     featured: 'Inventory Demand Forecasting',
+    kind: 'Personal project',
     featuredText:
       'An inventory system that forecasts the next 8 weeks of sales of each product and turns them into reorder advice. On 12 weeks the model had not seen, its error was 12.8%, against 24.5% for a simple average.',
     chart: 'Weekly sales of one product in the demo, Interior Paint White 1 gal.',
@@ -58,7 +59,7 @@ const t = {
     title: 'Lawrent Umaña Jimenes, Desarrollador Full Stack',
     description:
       'Desarrollador Full Stack en Costa Rica con 4 años de experiencia. React, Next.js, NestJS, Python, PostgreSQL y MuleSoft. Proyectos, experiencia y CV.',
-    available: 'Disponible para trabajo remoto',
+    role: 'Desarrollador Full Stack',
     intro:
       'Construyo sistemas de punta a punta, del frontend a los servidores. Actualmente enfocado en desarrollo full stack asistido por IA e integración de sistemas.',
     projects: 'Ver proyectos',
@@ -70,13 +71,14 @@ const t = {
       cloud: 'Todo corre en contenedores, y cada cambio se prueba antes de desplegarse.',
     },
     facts: [
-      { label: 'Rol', value: 'Desarrollador Full Stack' },
+      { label: 'Disponible para', value: 'Trabajo remoto', now: true },
       { label: 'Ubicación', value: 'San José, Costa Rica' },
       { label: 'Experiencia', value: '4 años' },
       { label: 'Idiomas', value: 'Español, inglés (B2)' },
     ],
     stack: 'Con qué trabajo.',
     featured: 'Inventory Demand Forecasting',
+    kind: 'Proyecto personal',
     featuredText:
       'Un sistema de inventario que pronostica las próximas 8 semanas de ventas de cada producto y las convierte en recomendaciones de compra. En 12 semanas que el modelo no había visto, su error fue de 12.8%, contra 24.5% de un promedio simple.',
     chart: 'Ventas semanales de un producto de la demo, Interior Paint White 1 gal.',
@@ -125,8 +127,8 @@ const jsonLd = {
     <Frame>
       <div class="hero">
         <div class="words">
-          <p class="available">{t.available}</p>
           <h1>Lawrent<br />Umaña Jimenes</h1>
+          <p class="role">{t.role}</p>
           <p class="intro">{t.intro}</p>
           <div class="buttons">
             <a class="button main" href={routes.projects[lang]}>{t.projects}</a>
@@ -196,18 +198,19 @@ const jsonLd = {
     <div class="wrap featured">
       <div>
         <h2><a href={routes.inventory[lang]}>{t.featured}</a></h2>
+        <p class="by">{t.kind}</p>
         <p class="soft">{t.featuredText}</p>
         <div class="buttons">
           <a class="button main" href={routes.inventory[lang]}>{t.how}</a>
           <a class="button" href={inventory.demo}>{t.demo}</a>
-          <a class="button" href={inventory.repo}>{t.code}</a>
+          <a class="button quiet" href={inventory.repo}>{t.code}</a>
         </div>
-        <p class="more"><a href={routes.projects[lang]}>{t.more}</a></p>
       </div>
       <figure>
         <figcaption>{t.chart}</figcaption>
         <ForecastChart lang={lang} />
       </figure>
+      <p class="more"><a href={routes.projects[lang]}>{t.more}</a></p>
     </div>
   </section>
 
@@ -232,11 +235,11 @@ const jsonLd = {
 
 <style>
   h1 {
-    font-size: clamp(2.5rem, 1rem + 3.75vw, 4.5rem);
+    font-size: var(--size-7);
   }
 
   h2 {
-    font-size: var(--title-md);
+    font-size: var(--size-5);
   }
 
   #hero {
@@ -244,7 +247,7 @@ const jsonLd = {
   }
 
   .words {
-    padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.25rem, 5vw, 3.5rem);
+    padding: clamp(1.5rem, 5vw, 2.5rem) var(--pad);
   }
 
   .model {
@@ -256,6 +259,34 @@ const jsonLd = {
     border-top: 1px solid var(--line);
   }
 
+  /* In one column the model goes under the heading of the parts, and then down along them. */
+  @media (max-width: 59.99rem) {
+    #hero :global(.frame) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero,
+    #stack {
+      display: contents;
+    }
+
+    #stack h2 {
+      order: 1;
+    }
+
+    .model {
+      order: 2;
+      justify-content: start;
+      border-top: 0;
+    }
+
+    #stack :global(ol) {
+      order: 3;
+      border-top: 1px solid var(--line);
+    }
+  }
+
   @media (max-width: 34rem) {
     .model {
       --height: clamp(18rem, 92vw, 23rem);
@@ -265,38 +296,24 @@ const jsonLd = {
     }
   }
 
-  .available {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
+  .role {
+    margin-top: 0.75rem;
+    font: 500 var(--size-4) / 1.25 var(--display);
+    letter-spacing: -0.015em;
     color: var(--accent-ink);
-  }
-
-  .available::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--accent);
   }
 
   .intro {
     max-width: 34rem;
-    margin-block: 1.1rem 1.5rem;
-    font-size: var(--text-lg);
+    margin-block: 1rem 1.5rem;
+    font-size: var(--size-3);
     line-height: 1.5;
     color: var(--ink-soft);
   }
 
-  #stack {
-    border-top: 1px solid var(--line-strong);
-  }
-
   #stack h2 {
-    padding: clamp(1.5rem, 3vw, 2rem) clamp(0.875rem, 2.5vw, 1.5rem) 0.5rem;
+    padding: clamp(1.5rem, 3vw, 2rem) var(--pad) 0.5rem;
+    border-top: 1px solid var(--line-strong);
   }
 
   .featured,
@@ -332,13 +349,16 @@ const jsonLd = {
     margin-bottom: 1.25rem;
   }
 
-  .more {
+  .featured .by {
+    margin-top: 0.35rem;
+  }
+
+  #experience .more {
     margin-top: 1.25rem;
   }
 
   figcaption {
     margin-bottom: 0.75rem;
-    font-size: 0.9375rem;
     font-weight: 500;
   }
 
@@ -346,11 +366,21 @@ const jsonLd = {
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1.5rem;
       align-items: center;
     }
 
     .words {
-      padding: 1.75rem 0 1.75rem clamp(2rem, 4vw, 3.5rem);
+      padding-right: 0;
+    }
+
+    /* The slabs pass behind these words, which have a halo of paper, like the names on a map. */
+    .intro,
+    #hero :global(dl),
+    #stack h2 {
+      --halo: 0 0 0.2rem var(--paper);
+
+      text-shadow: var(--halo), var(--halo), var(--halo), var(--halo), var(--halo), var(--halo);
     }
 
     .model {
@@ -361,7 +391,15 @@ const jsonLd = {
     }
 
     .featured {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template: auto 1fr / minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .featured figure {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    .featured .more {
+      align-self: end;
     }
 
     .contact {

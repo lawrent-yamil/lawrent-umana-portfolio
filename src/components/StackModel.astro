@@ -79,7 +79,7 @@ const last = layers.length - 1;
     min-height: 2.25rem;
     white-space: nowrap;
     padding: 0.4rem 0.9rem;
-    font-size: 0.875rem;
+    font-size: var(--size-1);
   }
 
   .button[hidden] {
@@ -88,7 +88,7 @@ const last = layers.length - 1;
 
   .button:disabled {
     border-color: var(--line-strong);
-    background: transparent;
+    background: var(--paper);
     color: var(--ink-soft);
     cursor: default;
   }
@@ -113,8 +113,7 @@ const last = layers.length - 1;
 
   a {
     display: block;
-    margin-top: -0.6rem;
-    font-size: 0.9375rem;
+    margin-top: -0.65rem;
     font-weight: 500;
     text-decoration-color: transparent;
   }
@@ -125,7 +124,7 @@ const last = layers.length - 1;
 
   /* Only the step that the sale is going through. */
   p {
-    font-size: 0.8125rem;
+    font-size: var(--size-1);
     color: var(--ink-soft);
     opacity: 0;
     transition: opacity 0.2s;
@@ -157,10 +156,9 @@ const last = layers.length - 1;
       height: var(--height);
     }
 
+    /* At the right, out of the way of the slabs. */
     .button {
-      top: auto;
-      bottom: 0;
-      left: 0.5rem;
+      inset: auto 0.25rem 0 auto;
       min-height: 2.75rem;
     }
 
@@ -181,15 +179,15 @@ const last = layers.length - 1;
     a {
       left: calc(300 * var(--unit) + 0.6rem);
       right: 0;
-      font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+      font-size: var(--size-1);
       line-height: 1.3;
     }
 
     p {
       position: absolute;
       bottom: 0;
-      left: 10rem;
-      right: 0.25rem;
+      left: 0.5rem;
+      right: 10rem;
       display: grid;
       align-content: center;
       min-height: 2.75rem;

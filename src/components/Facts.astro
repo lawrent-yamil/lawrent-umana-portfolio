@@ -1,7 +1,8 @@
 ---
 /** The title block of the sheet: short facts in a ruled strip. */
 interface Props {
-  items: { label: string; value: string }[];
+  /** `now` marks what is true today. */
+  items: { label: string; value: string; now?: boolean }[];
 }
 
 const { items } = Astro.props;
@@ -9,10 +10,10 @@ const { items } = Astro.props;
 
 <dl class="num">
   {
-    items.map(({ label, value }) => (
+    items.map(({ label, value, now }) => (
       <div>
         <dt>{label}</dt>
-        <dd>{value}</dd>
+        <dd class:list={{ now }}>{value}</dd>
       </div>
     ))
   }
@@ -27,7 +28,7 @@ const { items } = Astro.props;
   }
 
   div {
-    padding: 0.65rem clamp(0.875rem, 2.5vw, 1.5rem) 0.75rem;
+    padding: 0.75rem 0.25rem 0.85rem var(--pad);
     /* Drawn outside each cell so the outer edges never double the frame. */
     box-shadow:
       1px 0 0 var(--line),
@@ -35,14 +36,26 @@ const { items } = Astro.props;
   }
 
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--size-1);
     color: var(--ink-soft);
   }
 
   dd {
     font-weight: 500;
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .now::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.1em;
+    print-color-adjust: exact;
   }
 
   @media (min-width: 48rem) {

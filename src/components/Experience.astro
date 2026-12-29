@@ -19,7 +19,7 @@ const { lang, full = false } = Astro.props;
         <div class="entry">
           <h3>{job.company}</h3>
           {job.roles.map((role) => (
-            <p class="role num">
+            <p class="by num">
               {role.title[lang]}
               {'date' in role && role.date && <span class="soft">{role.date[lang]}</span>}
             </p>
@@ -43,22 +43,20 @@ const { lang, full = false } = Astro.props;
 </ol>
 
 <style>
-  .role {
+  .by {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.75rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
   }
 
-  .role span {
+  .by span {
     font-weight: 400;
-    font-size: var(--text-sm);
+    font-size: var(--size-1);
   }
 
   .sum {
-    margin-top: 0.45rem;
+    margin-top: 0.5rem;
   }
 
   ul {

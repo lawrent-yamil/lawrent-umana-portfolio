@@ -23,7 +23,7 @@ My personal site, in English and Spanish. Built with [Astro](https://astro.build
 
 ## The live models
 
-- **The stack**, on the home page. The four parts of a system, one over the other, that can be turned by hand. A button follows a sale from the form to the servers and back, and on wide screens each part flies to its column of technologies as the page scrolls.
+- **The stack**, on the home page. The four parts of a system, one over the other, that can be turned by hand. A button follows a sale from the form to the servers and back, and as the page scrolls each part leaves the model and goes to its technologies, on a phone too.
 - **The sales landscape**, on the page of Inventory Demand Forecasting. Two years of weekly sales of the 24 products of the demo, with the 8 weeks the model expects next. It turns by hand, and choosing a product unfolds it as a chart that can be read week by week.
 
 Both start as SVG drawn at build time from the same geometry, so the live version takes the place of the drawing without a jump. They run in a worker, apart from the page, so scrolling and links never wait for them. Only that worker asks for Three.js, a file of 113 kB compressed: near a model, after the page has loaded, and never without WebGL 2 or with data saving on. In those cases the drawing stays.
@@ -55,7 +55,8 @@ scripts/           Small fonts and the speed check, both part of the build
 
 - The forecast chart is drawn at build time as SVG. A small script adds the reading on hover, touch and keyboard, and the same numbers are available as a table.
 - Pages work without JavaScript.
-- The theme follows the system setting until the visitor chooses light or dark with the button of the bar.
+- The theme follows the system setting until the visitor chooses light or dark with the button of the bar. One fades slowly into the other.
+- All the type has one of seven sizes, set with the colors and the spaces in `src/layouts/Base.astro`.
 - Fonts are served from the site itself.
 
 ## Run locally

@@ -5,7 +5,7 @@
  */
 import { Group, Mesh, SphereGeometry, type IUniform } from 'three';
 import { AZIMUTH, ELEVATION, type Point } from '../model/axonometry';
-import { guideCorners, parts, route, slab, type Part, type Role } from '../model/stack';
+import { gap, guideCorners, parts, route, slab, type Part, type Role } from '../model/stack';
 import { layers, type Layer } from '../site';
 import {
   Drawing,
@@ -24,6 +24,16 @@ export interface Place {
   x: number;
   y: number;
   scale: number;
+}
+
+/** Where a slab is on its way from the model to its place in the stack. */
+export interface Flight {
+  /** The part of a whole turn that it has done. */
+  turn: number;
+  /** From 0 to 1, how much it has of the size and the side of its place. */
+  shift: number;
+  /** How far down it is, in CSS pixels. */
+  down: number;
 }
 
 /** Distance along the route of each stop. Falling from one layer to the next counts as `drop`. */
@@ -67,14 +77,11 @@ class Slab {
   readonly actors: Actor[] = [];
   private readonly upright: Group[] = [];
 
-  /** From 0, on the model, to 1, on its column. */
-  flight = 0;
+  readonly flight: Flight = { turn: 0, shift: 0, down: 0 };
+  /** From 0 to 1 while it leaves the model, when it lets go of the other slabs. */
+  away = 0;
 
-  constructor(
-    layer: Layer,
-    palette: Palette,
-    hairline: ReturnType<typeof lineMaterial>,
-  ) {
+  constructor(layer: Layer, palette: Palette, hairline: ReturnType<typeof lineMaterial>) {
     const { width, height, depth } = slab;
     const body = new Sketch().box([0, -height, 0], [width, height, depth]);
     const still = new Sketch();
@@ -184,7 +191,7 @@ export class StackScene extends Drawing {
 
   private homes: Place[] = [];
   private docks: Place[] | null = null;
-  private flights = layers.map(() => 0);
+  private flights = layers.map((): Flight => ({ turn: 0, shift: 0, down: 0 }));
 
   private spin = 0;
   private speed = 0;
@@ -218,17 +225,17 @@ export class StackScene extends Drawing {
     this.scene.add(...this.slabs.map(({ group }) => group), ...lines, this.pulse);
   }
 
-  /** Where the slabs rest: on the model and, when they can travel, on the columns of the stack. */
+  /** Where the slabs rest: on the model and, when they can travel, on their places in the stack. */
   arrange(size: Size, homes: Place[], docks: Place[] | null): void {
     this.resize(size);
     this.homes = homes;
     this.docks = docks;
   }
 
-  /** How far each slab is from the model to its column. `now` skips the way there. */
-  fly(flights: number[], now = false): void {
+  /** Sends each slab to a point of its way. `now` skips what is in between. */
+  fly(flights: Flight[], now = false): void {
     this.flights = flights;
-    if (now) this.slabs.forEach((one, i) => (one.flight = flights[i]!));
+    if (now) this.slabs.forEach((one, i) => Object.assign(one.flight, flights[i]));
   }
 
   hold(): void {
@@ -280,9 +287,9 @@ export class StackScene extends Drawing {
   /** Moves everything `ms` forward and draws it. Returns whether something is still moving. */
   update(ms: number): boolean {
     let moving = this.held || this.telling;
-    const follow = (from: number, to: number, pace: number) => {
+    const follow = (from: number, to: number, pace: number, least = 0.0004) => {
       const next = mix(to, from, Math.exp(-ms / pace));
-      if (Math.abs(next - to) < 0.0004) return to;
+      if (Math.abs(next - to) < least) return to;
       moving = true;
       return next;
     };
@@ -301,20 +308,24 @@ export class StackScene extends Drawing {
     this.camera.rotation.x = -elevation;
     this.slabs.forEach((one, i) => {
       one.hot = follow(one.hot, this.hovered === i ? 1 : 0, 90);
-      one.flight = follow(one.flight, this.flights[i]!, 90);
+      const { flight } = one;
+      const next = this.flights[i]!;
+      const turn = (flight.turn = follow(flight.turn, next.turn, 90));
+      const shift = (flight.shift = follow(flight.shift, next.shift, 90));
+      const down = (flight.down = follow(flight.down, next.down, 90, 0.05));
       const home = this.homes[i]!;
       const dock = this.docks?.[i] ?? home;
-      const t = ramp(0, 1, one.flight);
+      one.away = clamp(down / (0.3 * gap * home.scale));
       one.place(
         {
-          x: mix(home.x, dock.x, t),
-          y: mix(home.y, dock.y, t) - 9 * one.hot * (1 - t),
-          scale: mix(home.scale, dock.scale, t),
+          x: mix(home.x, dock.x, shift),
+          y: home.y + down - 9 * one.hot * (1 - turn),
+          scale: mix(home.scale, dock.scale, shift),
         },
         AZIMUTH +
-          (this.spin + this.look.turn) * (1 - t) -
-          2 * Math.PI * t +
-          0.45 * one.hot * t,
+          (this.spin + this.look.turn) * (1 - turn) -
+          2 * Math.PI * turn +
+          0.45 * one.hot * turn,
         elevation,
       );
       one.actors.forEach((actor) => this.act(actor));
@@ -364,7 +375,7 @@ export class StackScene extends Drawing {
     this.guides.begin();
     for (let i = 1; i < this.slabs.length; i++) {
       const [above, below] = [this.slabs[i - 1]!, this.slabs[i]!];
-      const dash = step * (1 - clamp(6 * Math.max(above.flight, below.flight)));
+      const dash = step * (1 - Math.max(above.away, below.away));
       if (dash <= 0) continue;
       for (const [x, z] of guideCorners) {
         const [fromX, fromY, fromZ] = above.point([x, -slab.height, z]);
@@ -395,7 +406,7 @@ export class StackScene extends Drawing {
         mix(left[2], next[2], t),
       ];
       // Away from the model there is nothing between one layer and the next.
-      if (from !== to && Math.max(from.flight, to.flight) > 0.02) continue;
+      if (from !== to && Math.max(from.away, to.away) > 0.05) continue;
       this.trace.segment(left, now);
       if (t < 1 && this.telling) {
         this.pulse.visible = true;

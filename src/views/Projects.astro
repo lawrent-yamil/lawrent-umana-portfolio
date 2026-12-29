@@ -159,7 +159,7 @@ const t = {
         <div class="buttons">
           <a class="button main" href={routes.inventory[lang]}>{t.inventory.how}</a>
           <a class="button" href={inventory.demo}>{t.inventory.demo}</a>
-          <a class="button" href={inventory.repo}>{t.inventory.code}</a>
+          <a class="button quiet" href={inventory.repo}>{t.inventory.code}</a>
         </div>
       </div>
     </div>
@@ -192,12 +192,7 @@ const t = {
 
 <style>
   h2 {
-    font-size: var(--title-md);
-  }
-
-  .by {
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: var(--size-5);
   }
 
   strong {
@@ -236,7 +231,7 @@ const t = {
   }
 
   .entry .soft {
-    margin-top: 0.45rem;
+    margin-top: 0.5rem;
   }
 
   ol {

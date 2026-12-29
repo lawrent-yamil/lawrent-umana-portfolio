@@ -17,10 +17,9 @@ interface Props {
 }
 
 const { lang, parts } = Astro.props;
-const told = parts.some(({ text }) => text);
 ---
 
-<ol class:list={{ told }}>
+<ol>
   {
     parts.map(({ layer, tech, note, text }) => (
       <li id={`stack-${layer}`}>
@@ -49,13 +48,16 @@ const told = parts.some(({ text }) => text);
 
 <style>
   ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
   }
 
+  /* One part in each row, with its drawing at the left. */
   ol > li {
-    padding: 1.25rem clamp(0.875rem, 2.5vw, 1.5rem) 1.75rem;
+    display: grid;
+    grid-template-columns: clamp(6.5rem, 34vw, 9rem) minmax(0, 1fr);
+    align-content: start;
+    column-gap: clamp(1rem, 4vw, 2rem);
+    padding: 1.25rem var(--pad) 1.5rem;
     scroll-margin-top: 20vh;
     /* Drawn outside each cell so the outer edges never double the frame. */
     box-shadow:
@@ -64,17 +66,11 @@ const told = parts.some(({ text }) => text);
   }
 
   .dock {
-    max-width: 13rem;
-    margin: 0 0 0.75rem -0.5rem;
-  }
-
-  h3 {
-    font-size: var(--title-xs);
+    grid-row: 1 / span 4;
   }
 
   p {
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    max-width: 42rem;
   }
 
   .note {
@@ -84,15 +80,15 @@ const told = parts.some(({ text }) => text);
 
   ul {
     display: grid;
-    gap: 0.6rem;
-    margin-top: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
   }
 
   ul li {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font-size: 0.9375rem;
     line-height: 1.3;
   }
 
@@ -100,27 +96,21 @@ const told = parts.some(({ text }) => text);
     flex: none;
   }
 
-  /* Sentences need more room than names, so on a phone they go beside the drawing. */
-  @media (max-width: 40rem) {
-    .told {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .told > li {
-      display: grid;
-      grid-template-columns: 7rem minmax(0, 1fr);
-      column-gap: 1.25rem;
-    }
-
-    .told .dock {
-      grid-row: 1 / span 3;
-      margin: 0;
-    }
-  }
-
+  /* Side by side, each one under its drawing. */
   @media (min-width: 60rem) {
     ol {
+      display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    ol > li {
+      display: block;
+      padding-bottom: 1.75rem;
+    }
+
+    .dock {
+      max-width: 13rem;
+      margin: 0 0 0.75rem -0.5rem;
     }
   }
 </style>

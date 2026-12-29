@@ -3,7 +3,7 @@ import { cvFiles, type Lang } from '../site';
 
 interface Props {
   lang: Lang;
-  /** Fill the button of the page's language. */
+  /** On the page of the CV they are what matters: the first is filled and the other has an outline. */
   main?: boolean;
 }
 
@@ -20,7 +20,7 @@ const order: Lang[] = lang === 'en' ? ['en', 'es'] : ['es', 'en'];
 {
   order.map((file) => (
     <a
-      class:list={['button', { main: main && file === lang }]}
+      class:list={['button', { main: main && file === lang, quiet: !main && file !== lang }]}
       href={cvFiles[file]}
       hreflang={file}
       type="application/pdf"

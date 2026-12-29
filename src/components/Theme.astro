@@ -5,6 +5,8 @@
  *
  * Some things ask the system by themselves: the pictures with two versions and the colour of the
  * browser around the page. They carry data-scheme, and here they get the visitor's answer instead.
+ *
+ * One theme fades into the other slowly, so that the screen never turns from dark to bright at once.
  */
 ---
 
@@ -32,7 +34,7 @@
       answer();
     };
 
-    const change = () => {
+    const turn = () => {
       const usual = system.matches ? 'dark' : 'light';
       const theme = (root.dataset.theme ?? usual) === 'dark' ? 'light' : 'dark';
       if (theme === usual) delete root.dataset.theme;
@@ -42,7 +44,22 @@
         else localStorage.theme = theme;
       } catch {}
       answer();
-      document.dispatchEvent(new Event('theme'));
+    };
+
+    /** The live models have their own colours. */
+    const tell = () => document.dispatchEvent(new Event('theme'));
+
+    let latest;
+    const fade = () => {
+      root.dataset.themeFades = '';
+      const change = document.startViewTransition(turn);
+      latest = change;
+      // Any sooner, the models would show their new colours on the old page.
+      const next = requestAnimationFrame;
+      change.ready.then(() => next(() => next(tell)), tell);
+      change.finished.finally(() => {
+        if (latest === change) delete root.dataset.themeFades;
+      });
     };
 
     follow();
@@ -52,12 +69,48 @@
       addEventListener('DOMContentLoaded', () => arrivals.disconnect());
     }
     document.addEventListener('page', answer);
-    system.addEventListener('change', () => document.dispatchEvent(new Event('theme')));
+    system.addEventListener('change', tell);
     addEventListener('pageshow', ({ persisted }) => persisted && follow());
     document.addEventListener('click', ({ target }) => {
       if (!target.closest('[data-theme-switch]')) return;
-      if (still.matches || !document.startViewTransition) change();
-      else document.startViewTransition(change).ready.catch(() => {});
+      if (document.startViewTransition && !still.matches) return fade();
+      turn();
+      tell();
     });
   })();
 </script>
+
+<style is:global>
+  [data-theme-fades]::view-transition-old(*),
+  [data-theme-fades]::view-transition-new(*) {
+    animation-duration: 0.6s;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* The sun and the moon turn while one takes the place of the other. */
+  [data-theme-fades] [data-theme-switch] svg {
+    view-transition-name: theme-icon;
+  }
+
+  [data-theme-fades]::view-transition-old(theme-icon) {
+    animation-name: theme-icon-leaves;
+  }
+
+  [data-theme-fades]::view-transition-new(theme-icon) {
+    animation-name: theme-icon-comes;
+  }
+
+  @keyframes theme-icon-leaves {
+    to {
+      opacity: 0;
+      rotate: 60deg;
+    }
+  }
+
+  @keyframes theme-icon-comes {
+    from {
+      opacity: 0;
+      rotate: -60deg;
+    }
+  }
+</style>

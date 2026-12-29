@@ -35,9 +35,9 @@ const { code, codeLang, path, href } = Astro.props;
   }
 
   figure :global(pre) {
-    padding: 1.1rem 1.25rem;
+    padding: 1rem;
     border: 1px solid var(--line-strong);
-    font: 0.8125rem/1.65 var(--mono);
+    font: var(--size-1) / 1.6 var(--mono);
     tab-size: 4;
   }
 
@@ -47,7 +47,7 @@ const { code, codeLang, path, href } = Astro.props;
 
   figcaption {
     margin-top: 0.6rem;
-    font-size: var(--text-sm);
+    font-size: var(--size-1);
     overflow-wrap: anywhere;
   }
 </style>

@@ -269,7 +269,7 @@ const jsonLd = {
       <div class="buttons">
         <a class="button main" href={inventory.demo}>{t.demo}</a>
         <a class="button" href={inventory.repo}>{t.code}</a>
-        <a class="button" href={inventory.api}>{t.api}</a>
+        <a class="button quiet" href={inventory.api}>{t.api}</a>
       </div>
       <p class="sleep soft">{t.sleep}</p>
     </Fragment>
@@ -404,7 +404,7 @@ const jsonLd = {
         <div class="buttons">
           <a class="button main" href={inventory.repo}>{t.code}</a>
           <a class="button" href={inventory.demo}>{t.demo}</a>
-          <a class="button" href={routes.projects[lang]}>{t.back}</a>
+          <a class="button quiet" href={routes.projects[lang]}>{t.back}</a>
         </div>
       </div>
     </div>
@@ -415,16 +415,16 @@ const jsonLd = {
   .sleep {
     max-width: 34rem;
     margin-top: 0.75rem;
-    font-size: var(--text-sm);
+    font-size: var(--size-1);
   }
 
   .lesson {
-    max-width: 48rem;
+    max-width: 42rem;
     margin-top: 0.75rem;
   }
 
   .intro {
-    max-width: 48rem;
+    max-width: 42rem;
     margin-block: 0.75rem 1.5rem;
   }
 
@@ -445,7 +445,7 @@ const jsonLd = {
   }
 
   .features dt {
-    font: 0.875rem/1.8 var(--mono);
+    font: var(--size-1) / 1.8 var(--mono);
   }
 
   .steps {
@@ -463,24 +463,20 @@ const jsonLd = {
   }
 
   .steps h3 {
-    font-size: var(--title-xs);
+    font: 500 var(--size-2) / 1.4 var(--body);
+    letter-spacing: 0;
   }
 
   .result {
-    margin-top: 0.25rem;
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.4;
+    margin-top: 0.15rem;
+    font: 500 var(--size-4) / 1.25 var(--display);
+    letter-spacing: -0.015em;
   }
 
   .formula {
-    margin-block: 0.15rem 0.75rem;
-    font: 0.875rem/1.6 var(--mono);
+    margin-block: 0.25rem 0.75rem;
+    font: var(--size-1) / 1.6 var(--mono);
     color: var(--ink-soft);
-  }
-
-  .steps .soft {
-    font-size: 0.9375rem;
   }
 
   .shots {
@@ -495,7 +491,7 @@ const jsonLd = {
   }
 
   .limits {
-    max-width: 42rem;
+    max-width: var(--measure);
     border-top: 1px solid var(--line-strong);
   }
 
@@ -505,7 +501,7 @@ const jsonLd = {
   }
 
   .end {
-    max-width: 42rem;
+    max-width: var(--measure);
     margin-block: 1.5rem 1rem;
   }
 

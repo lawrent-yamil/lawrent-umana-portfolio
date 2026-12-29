@@ -120,17 +120,28 @@ const themes = [
     --body: var(--font-plex-sans);
     --mono: var(--font-plex-mono);
 
-    --text-sm: 0.875rem;
-    --text-md: 1rem;
-    --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-    --title-xs: 1.0625rem;
-    --title-sm: 1.1875rem;
-    --title-md: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-    --title-lg: clamp(1.875rem, 1.25rem + 1.6vw, 2.75rem);
+    /*
+     * All the type has one of these sizes. From the text up, each one is 1.2 times the one before
+     * on a phone and 1.25 times on a wide screen.
+     */
+    --size-1: 0.875rem; /* dates, labels, notes */
+    --size-2: 1rem; /* text, links, buttons */
+    --size-3: clamp(1.2rem, 1.18rem + 0.09vw, 1.25rem); /* introductions, names of things */
+    --size-4: clamp(1.44rem, 1.392rem + 0.213vw, 1.5625rem); /* parts of a page */
+    --size-5: clamp(1.728rem, 1.64rem + 0.391vw, 1.953rem); /* sections of the home page */
+    --size-6: clamp(2.074rem, 1.93rem + 0.638vw, 2.441rem); /* the title of a page */
+    --size-7: clamp(2.488rem, 1.969rem + 2.308vw, 4.768rem); /* the name, once */
 
     --wrap: 70rem;
     --gutter: clamp(1.25rem, 4vw, 2rem);
     --section: clamp(3rem, 2rem + 4vw, 5rem);
+    /* From the lines of a drawing sheet to what is in it. */
+    --pad: clamp(1rem, 3vw, 2rem);
+    /* The column of the headings and the dates, and the space to the text. */
+    --rail: 17rem;
+    --rail-gap: clamp(2rem, 5vw, 4.5rem);
+    /* The longest line of text, about 75 characters. */
+    --measure: 38rem;
   }
 
   /* The visitor's choice. Paper is always light. */
@@ -153,6 +164,7 @@ const themes = [
   }
 
   html {
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* Room for the bar that stays at the top. */
@@ -163,7 +175,7 @@ const themes = [
     background: var(--paper);
     color: var(--ink);
     font-family: var(--body);
-    font-size: var(--text-md);
+    font-size: var(--size-2);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -183,17 +195,17 @@ const themes = [
   }
 
   h1 {
-    font-size: var(--title-lg);
+    font-size: var(--size-6);
     letter-spacing: -0.025em;
-    line-height: 1;
+    line-height: 1.04;
   }
 
   h2 {
-    font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+    font-size: var(--size-4);
   }
 
   h3 {
-    font-size: var(--title-sm);
+    font-size: var(--size-3);
     line-height: 1.25;
   }
 
@@ -221,6 +233,17 @@ const themes = [
 
   a:hover {
     text-decoration-thickness: 2px;
+  }
+
+  /* What is pressed answers by itself, without the flash of colour of the browser. */
+  a,
+  button {
+    transition: opacity 0.2s;
+  }
+
+  a:active,
+  button:active {
+    opacity: 0.6;
   }
 
   :focus-visible {
@@ -259,12 +282,12 @@ const themes = [
   .rail {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+    gap: 1.25rem var(--rail-gap);
   }
 
   @media (min-width: 56rem) {
     .rail {
-      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
     }
   }
 
@@ -283,17 +306,23 @@ const themes = [
   }
 
   .entries .entry {
-    max-width: 42rem;
+    max-width: var(--measure);
+  }
+
+  /* Whose it was, under its name. */
+  .by {
+    font-weight: 500;
   }
 
   .tech {
-    margin-top: 0.6rem;
-    font-size: var(--text-sm);
+    margin-top: 0.75rem;
+    font-size: var(--size-1);
     line-height: 1.5;
+    color: var(--ink-soft);
   }
 
   .date {
-    font-size: var(--text-sm);
+    font-size: var(--size-1);
     line-height: 1.7;
     font-variant-numeric: tabular-nums lining-nums;
     color: var(--accent-ink);
@@ -301,14 +330,14 @@ const themes = [
 
   @media (min-width: 56rem) {
     .entries > li {
-      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-      column-gap: clamp(2rem, 5vw, 4.5rem);
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+      column-gap: var(--rail-gap);
       padding-block: 1.75rem;
     }
   }
 
   .prose {
-    max-width: 42rem;
+    max-width: var(--measure);
   }
 
   .prose > * + * {
@@ -319,45 +348,57 @@ const themes = [
     color: var(--ink-soft);
   }
 
+  /* In each group one button is filled, the next has an outline and the rest are links. */
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.5rem;
-    padding: 0.45rem 1.1rem;
-    border: 1px solid var(--ink);
-    font: 500 0.9375rem/1.3 var(--body);
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border: 1px solid var(--ink-soft);
+    font: 500 var(--size-2) / 1.3 var(--body);
     text-align: center;
     text-decoration: none;
-    background: transparent;
+    background: var(--paper);
     color: var(--ink);
     cursor: pointer;
     transition:
-      background-color 0.15s,
-      color 0.15s;
+      background-color 0.25s,
+      border-color 0.25s,
+      opacity 0.2s;
   }
 
-  .button:hover,
   .button.main {
+    border-color: var(--ink);
     background: var(--ink);
     color: var(--paper);
   }
 
-  .button.main:hover {
-    background: var(--accent-ink);
-    border-color: var(--accent-ink);
+  .button.quiet {
+    padding-inline: 0;
+    border-color: transparent;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      background: var(--paper-dim);
+    }
+
+    .button.main:hover {
+      background: color-mix(in srgb, var(--ink) 82%, var(--paper));
+    }
+
+    .button.quiet:hover {
+      background: transparent;
+    }
   }
 
   .buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-
-  @media (pointer: coarse) {
-    .button {
-      min-height: 2.75rem;
-    }
+    gap: 0.75rem 1rem;
   }
 
   @media (max-width: 30rem) {
@@ -394,14 +435,14 @@ const themes = [
     transform: none;
   }
 
-  /* Another page, language or theme comes in with a short fade that does not stop the hand. */
+  /* Another page or language comes in with a short fade that does not stop the hand. */
   ::view-transition {
     pointer-events: none;
   }
 
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.15s;
+    animation-duration: 0.2s;
   }
 
   @media print {
@@ -414,10 +455,18 @@ const themes = [
       --line: #bbb;
       --line-strong: #999;
       --section: 1.25rem;
+
+      /* Smaller type, with the steps of a phone. */
+      --size-1: 9pt;
+      --size-2: 10.5pt;
+      --size-3: 12.5pt;
+      --size-4: 15pt;
+      --size-5: 18pt;
+      --size-6: 22pt;
+      --size-7: 26pt;
     }
 
     body {
-      font-size: 10.5pt;
       line-height: 1.4;
     }
 
