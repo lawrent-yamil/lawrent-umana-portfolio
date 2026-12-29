@@ -1,0 +1,684 @@
+---
+/**
+ * Two years of sales of the 24 products as a landscape. The drawing is always there; where the
+ * device can, a script turns it into a live model that opens each product as a chart.
+ */
+import { faceMatrices, path, projection, type Point } from '../model/axonometry';
+import {
+  categories,
+  categorySpots,
+  plate,
+  products,
+  ridge,
+  sheet,
+  sold,
+  view,
+  weekOf,
+  weeks,
+  years,
+  yearSpots,
+  type Category,
+} from '../model/landscape';
+import type { Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    names: {
+      tools: 'Tools',
+      electrical: 'Electrical',
+      paint: 'Paint',
+      garden: 'Garden',
+      plumbing: 'Plumbing',
+    } satisfies Record<Category, string>,
+    choose: 'Product',
+    all: 'All 24 products',
+    back: 'See all products',
+    hint: 'Drag the landscape to turn it. Choose a product, here or on the drawing, to see its sales from the front.',
+    sales: 'Weekly sales, average of 4 weeks',
+    scale: 'Each product has its own scale',
+    exact: 'Units sold each week',
+    forecast: 'Forecast, next 8 weeks',
+    error: 'Error on the 12 test weeks: model {model}%, simple average {average}%.',
+    worse: 'Here the average does better.',
+    week: 'Week of {date}',
+    units: '{units} units',
+    expected: '{units} units expected',
+    table: 'See the 24 products in a table',
+    caption: 'Error on the 12 test weeks, as a percentage of the units sold',
+    columns: ['Product', 'Model', 'Average'],
+  },
+  es: {
+    names: {
+      tools: 'Herramientas',
+      electrical: 'Electricidad',
+      paint: 'Pintura',
+      garden: 'Jardín',
+      plumbing: 'Fontanería',
+    } satisfies Record<Category, string>,
+    choose: 'Producto',
+    all: 'Los 24 productos',
+    back: 'Ver todos los productos',
+    hint: 'Arrastra el paisaje para girarlo. Elige un producto, aquí o en el dibujo, para ver sus ventas de frente.',
+    sales: 'Ventas semanales, promedio de 4 semanas',
+    scale: 'Cada producto tiene su propia escala',
+    exact: 'Unidades vendidas por semana',
+    forecast: 'Pronóstico, próximas 8 semanas',
+    error: 'Error en las 12 semanas de prueba: modelo {model}%, promedio simple {average}%.',
+    worse: 'Aquí le va mejor al promedio.',
+    week: 'Semana del {date}',
+    units: '{units} unidades',
+    expected: '{units} unidades esperadas',
+    table: 'Ver los 24 productos en una tabla',
+    caption: 'Error en las 12 semanas de prueba, como porcentaje de lo vendido',
+    columns: ['Producto', 'Modelo', 'Promedio'],
+  },
+}[lang];
+
+const at = projection(view.azimuth, view.elevation);
+const matrices = faceMatrices(view.azimuth, view.elevation);
+const draw = (points: Point[], close = true) => path(points, close, at);
+
+/** A ridge down to the ground. */
+const wall = (index: number, from: number, to: number) => {
+  const top = ridge(index, from, to);
+  const [first, last] = [top[0]!, top.at(-1)!];
+  return draw([[first[0], 0, first[2]], ...top, [last[0], 0, last[2]]]);
+};
+
+const [w, h, d] = [plate.width / 2, plate.height, plate.depth / 2];
+const front = draw([
+  [-w, 0, d],
+  [w, 0, d],
+  [w, -h, d],
+  [-w, -h, d],
+]);
+const side = draw([
+  [w, 0, d],
+  [w, 0, -d],
+  [w, -h, -d],
+  [w, -h, d],
+]);
+const cover = draw([
+  [-w, 0, -d],
+  [w, 0, -d],
+  [w, 0, d],
+  [-w, 0, d],
+]);
+
+const place = (spot: Point) => {
+  const [x, y] = at(spot);
+  const left = ((x - sheet.x) / sheet.width) * 100;
+  const top = ((y - sheet.y) / sheet.height) * 100;
+  return `left: ${left.toFixed(2)}%; top: ${top.toFixed(2)}%`;
+};
+
+const month = new Intl.DateTimeFormat(lang === 'es' ? 'es-CR' : 'en-US', {
+  timeZone: 'UTC',
+  month: 'short',
+});
+const quarters = [...years, years.at(-1)! + 1]
+  .flatMap((year) =>
+    [0, 3, 6, 9].map((quarter) => {
+      const date = Date.UTC(year, quarter);
+      return {
+        week: weekOf(date),
+        name: month.format(date).slice(0, 3),
+        year: quarter === 0 && year,
+      };
+    }),
+  )
+  .filter(({ week }) => week < weeks - 1);
+
+const { hint, error, worse, week, units, expected } = t;
+---
+
+<sales-landscape data-texts={JSON.stringify({ hint, error, worse, week, units, expected })}>
+  <div class="side">
+    <slot />
+    <div class="controls" hidden>
+      <label>
+        <span>{t.choose}</span>
+        <select>
+          <option value="-1">{t.all}</option>
+          {categories.map((category) => (
+            <optgroup label={t.names[category]}>
+              {products.map(
+                (product, i) =>
+                  product.category === category && <option value={i}>{product.name}</option>,
+              )}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <p class="note soft" aria-live="polite">
+        {t.hint}
+      </p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="land">
+      <svg
+        viewBox={`${sheet.x} ${sheet.y} ${sheet.width} ${sheet.height}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <pattern
+            id="cut-land-z"
+            href="#hatch-data"
+            patternTransform={`matrix(${matrices.z})`}
+          ></pattern>
+          <pattern
+            id="cut-land-x"
+            href="#hatch-data"
+            patternTransform={`matrix(${matrices.x})`}
+          ></pattern>
+        </defs>
+        <path class="top" d={cover}></path>
+        <path class="top" d={front}></path>
+        <path class="top" d={side}></path>
+        <path fill="url(#cut-land-z)" d={front}></path>
+        <path fill="url(#cut-land-x)" d={side}></path>
+        {products.map((_, i) => (
+          <Fragment>
+            <path class="wall" d={wall(i, 0, sold - 1)} />
+            <path class="wall next" d={wall(i, sold - 1, weeks - 1)} />
+            <path class="line" d={draw(ridge(i, 0, sold - 1), false)} />
+            <path class="line next" d={draw(ridge(i, sold - 1, weeks - 1), false)} />
+          </Fragment>
+        ))}
+      </svg>
+      <div class="names" aria-hidden="true">
+        {categories.map((category, i) => (
+          <span style={place(categorySpots[i]!)}>{t.names[category]}</span>
+        ))}
+        {years.map((year, i) => (
+          <span class="year num" style={place(yearSpots[i]!)}>
+            {year}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="axes num" aria-hidden="true">
+      {Array.from({ length: 7 }, () => (
+        <span class="tick" hidden />
+      ))}
+      {quarters.map(({ week, name, year }) => (
+        <span class="month" style={`left: ${((week / (weeks - 1)) * 100).toFixed(2)}%`}>
+          {name}
+          {year && <b>{year}</b>}
+        </span>
+      ))}
+      <span class="cursor" hidden></span>
+    </div>
+    <p class="reading num" aria-hidden="true"></p>
+    <p class="tag" aria-hidden="true" hidden></p>
+    <button type="button" class="button" hidden>
+      {t.back}
+    </button>
+  </div>
+
+  <ul class="legend soft">
+    <li>
+      <i></i>
+      <span class="far">{t.sales}</span>
+      <span class="near">{t.exact}</span>
+    </li>
+    <li>
+      <i class="next"></i>
+      {t.forecast}
+    </li>
+    <li class="far">{t.scale}</li>
+  </ul>
+
+  <details>
+    <summary>{t.table}</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label={t.table}>
+      <table class="num">
+        <caption>{t.caption}</caption>
+        <thead>
+          <tr>
+            {t.columns.map((column) => (
+              <th scope="col">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        {categories.map((category) => (
+          <tbody>
+            <tr>
+              <th scope="rowgroup" colspan="3">
+                {t.names[category]}
+              </th>
+            </tr>
+            {products
+              .filter((product) => product.category === category)
+              .map(({ name, model, average }) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td class={model < average ? 'best' : undefined}>{model.toFixed(1)}%</td>
+                  <td class={average < model ? 'best' : undefined}>{average.toFixed(1)}%</td>
+                </tr>
+              ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  </details>
+</sales-landscape>
+
+<script>
+  import '../scripts/sales-landscape';
+</script>
+
+<style>
+  sales-landscape {
+    /* Room for the names of the categories, to the right of the drawing. */
+    --names: 5rem;
+
+    display: block;
+  }
+
+  .controls {
+    margin-top: 1.5rem;
+  }
+
+  label {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 24rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  select {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1rem/1.3 var(--body);
+  }
+
+  .note {
+    max-width: 34rem;
+    min-height: 4.5em;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 17rem;
+    margin-top: 1.5rem;
+  }
+
+  .land {
+    position: relative;
+    width: calc(100% - var(--names));
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  svg path {
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .top {
+    fill: var(--paper);
+  }
+
+  .top,
+  .line {
+    stroke: var(--ink);
+  }
+
+  .wall {
+    fill: color-mix(in srgb, var(--ink) 6.6%, var(--paper));
+  }
+
+  .wall.next {
+    fill: color-mix(in srgb, var(--accent) 34%, var(--paper));
+  }
+
+  .line {
+    fill: none;
+  }
+
+  .line.next {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .names {
+    position: absolute;
+    inset: 0;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+
+  .names span {
+    position: absolute;
+    white-space: nowrap;
+    transform: translate(0.7rem, -25%);
+    transition: opacity 0.2s;
+  }
+
+  .names:global(.crowded) span:not(.year) {
+    opacity: 0;
+  }
+
+  .names .year {
+    color: var(--ink-soft);
+    transform: translate(-100%, 0.15rem);
+  }
+
+  canvas {
+    position: absolute;
+    top: -5rem;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 7.5rem);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .axes {
+    position: absolute;
+    inset: 3.25rem 0.75rem 3.5rem 2.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--ink-soft);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tick {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    transform: translateY(-50%);
+  }
+
+  .month {
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .month b {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--ink-soft);
+  }
+
+  .cursor::after {
+    content: '';
+    position: absolute;
+    top: var(--at);
+    left: -5.5px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .cursor.next::after {
+    background: var(--accent);
+  }
+
+  .tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .reading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    white-space: pre;
+    pointer-events: none;
+  }
+
+  .stage .button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: 1.25rem;
+    font-size: var(--text-sm);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend i {
+    flex: none;
+    width: 1.25rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .legend .next {
+    border-color: var(--accent);
+  }
+
+  .near {
+    display: none;
+  }
+
+  @media screen {
+    [data-open] .far {
+      display: none;
+    }
+
+    [data-open] .near {
+      display: inline;
+    }
+  }
+
+  [data-live] svg {
+    opacity: 0;
+  }
+
+  [data-live] canvas {
+    visibility: visible;
+  }
+
+  [data-live] .stage {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  [data-live] .stage:active {
+    cursor: grabbing;
+  }
+
+  [data-live][data-open] .stage {
+    cursor: crosshair;
+  }
+
+  details {
+    margin-top: 1rem;
+  }
+
+  summary {
+    width: fit-content;
+    padding-block: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .scroll {
+    max-height: 24rem;
+    margin-top: 0.75rem;
+    overflow: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  caption {
+    padding: 0.75rem 0.85rem;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.85rem;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  th[scope='row'] {
+    font-weight: 400;
+  }
+
+  th[scope='rowgroup'] {
+    padding-top: 1.1rem;
+    font-weight: 600;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--paper-dim);
+    font-weight: 600;
+  }
+
+  .best {
+    font-weight: 600;
+  }
+
+  @media (max-width: 40rem) {
+    sales-landscape {
+      --names: 4.75rem;
+    }
+
+    .stage {
+      margin-left: calc(-1 * var(--gutter));
+      padding-left: 0.25rem;
+    }
+
+    .reading {
+      left: var(--gutter);
+    }
+
+    .names {
+      font-size: 0.75rem;
+    }
+
+    .axes {
+      left: 3.25rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    sales-landscape {
+      display: grid;
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+    }
+
+    sales-landscape > :not(.side) {
+      grid-column: 2;
+    }
+
+    .side {
+      grid-row: 1 / span 3;
+    }
+
+    .stage {
+      margin-top: 0;
+    }
+  }
+
+  @media print {
+    .controls,
+    canvas {
+      display: none;
+    }
+
+    [data-live] svg {
+      opacity: 1;
+    }
+
+    [data-live] .names,
+    [data-live] .names span {
+      opacity: 1 !important;
+      translate: none !important;
+    }
+
+    .axes,
+    .tag,
+    .stage .button {
+      display: none;
+    }
+  }
+</style>

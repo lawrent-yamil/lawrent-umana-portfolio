@@ -7,6 +7,8 @@ import ErrorBars from '../components/ErrorBars.astro';
 import Excerpt from '../components/Excerpt.astro';
 import ForecastChart from '../components/ForecastChart.astro';
 import PageHeader from '../components/PageHeader.astro';
+import SalesLandscape from '../components/SalesLandscape.astro';
+import SolidDefs from '../components/SolidDefs.astro';
 import Strata from '../components/Strata.astro';
 import ThemedShot from '../components/ThemedShot.astro';
 import Base from '../layouts/Base.astro';
@@ -35,6 +37,9 @@ const t = {
       { label: 'Tests', value: '30, on every change' },
       { label: 'Data', value: '24 products, simulated sales' },
     ],
+    landscape: 'What it learns from',
+    landscapeText:
+      'Each line is a product of the demo: 24 in total, with two years of weekly sales and, in color, the 8 weeks the model expects next. The sales are simulated, with seasons: paint rises in the dry season, plumbing when the rains start and tools before Christmas.',
     chart: 'What it predicts',
     chartText:
       'Weekly sales of one product, Interior Paint White 1 gal, taken from the demo on December 29, 2026. The model was trained without the 12 shaded weeks and then asked for them, so its line can be compared with what was really sold. After them comes the forecast, with the range where the result should fall 80% of the time.',
@@ -42,7 +47,7 @@ const t = {
     accuracyText:
       'Total error divided by total units sold, on the 12 weeks the model had not seen. It beat the average of the last 4 weeks on 19 of 24 products. The difference is largest on seasonal ones, such as paint and garden supplies, where the average lags behind the change of season.',
     accuracyNote:
-      'These are the results published in the repository. The sales are simulated: two years of a home improvement store. The demo reloads them every Monday, so its numbers move a little.',
+      'These are the results published in the repository. The sales are simulated: two years of a home improvement store. The demo reloads them every Monday, so its numbers move a little: in the landscape above, from December 29, the model wins on 18 of 24.',
     accuracyLink: 'How it is evaluated',
     model: 'What the model looks at',
     modelText:
@@ -128,6 +133,9 @@ const t = {
       { label: 'Pruebas', value: '30, en cada cambio' },
       { label: 'Datos', value: '24 productos, ventas simuladas' },
     ],
+    landscape: 'De qué aprende',
+    landscapeText:
+      'Cada línea es un producto de la demo: 24 en total, con dos años de ventas semanales y, en color, las 8 semanas que el modelo espera después. Las ventas son simuladas, con temporadas: la pintura sube en la época seca, la fontanería cuando empiezan las lluvias y las herramientas antes de Navidad.',
     chart: 'Qué predice',
     chartText:
       'Ventas semanales de un producto, Interior Paint White 1 gal, tomadas de la demo el 29 de diciembre de 2026. El modelo se entrenó sin las 12 semanas sombreadas y luego tuvo que predecirlas, así que su línea se puede comparar con lo que se vendió de verdad. Después viene el pronóstico, con el rango donde el resultado debería caer el 80% de las veces.',
@@ -135,7 +143,7 @@ const t = {
     accuracyText:
       'Error total dividido entre las unidades vendidas, en las 12 semanas que el modelo no había visto. Le ganó al promedio de las últimas 4 semanas en 19 de 24 productos. La diferencia es mayor en los de temporada, como pintura y jardinería, donde el promedio llega tarde al cambio de estación.',
     accuracyNote:
-      'Son los resultados publicados en el repositorio. Las ventas son simuladas: dos años de una tienda de mejoras para el hogar. La demo las recarga cada lunes, así que sus números cambian un poco.',
+      'Son los resultados publicados en el repositorio. Las ventas son simuladas: dos años de una tienda de mejoras para el hogar. La demo las recarga cada lunes, así que sus números cambian un poco: en el paisaje de arriba, del 29 de diciembre, el modelo gana en 18 de 24.',
     accuracyLink: 'Cómo se evalúa',
     model: 'Qué mira el modelo',
     modelText:
@@ -273,6 +281,15 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap">
+      <SalesLandscape lang={lang}>
+        <h2>{t.landscape}</h2>
+        <p class="lesson soft">{t.landscapeText}</p>
+      </SalesLandscape>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
       <h2>{t.chart}</h2>
       <p class="intro soft">{t.chartText}</p>
       <ForecastChart lang={lang} table />
@@ -375,6 +392,7 @@ const jsonLd = {
   <section class="section">
     <div class="wrap">
       <h2>{t.layers}</h2>
+      <SolidDefs />
       <div class="layers"><Strata lang={lang} rows={layerRows} /></div>
     </div>
   </section>
@@ -402,6 +420,11 @@ const jsonLd = {
     max-width: 34rem;
     margin-top: 1rem;
     font-size: 0.9375rem;
+  }
+
+  .lesson {
+    max-width: 48rem;
+    margin-top: 1rem;
   }
 
   .intro {

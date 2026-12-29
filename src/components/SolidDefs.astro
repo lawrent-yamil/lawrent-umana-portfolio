@@ -1,0 +1,77 @@
+---
+/** The four layers as reusable drawings, and their hatches laid on the two faces that show. */
+import { AZIMUTH, ELEVATION, faceMatrices } from '../model/axonometry';
+import { drawLayer } from '../model/drawing';
+import { layers } from '../site';
+
+const faces = ['z', 'x'] as const;
+const matrices = faceMatrices(AZIMUTH, ELEVATION);
+---
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    {layers.map((layer) => (
+      <Fragment>
+        {faces.map((axis) => (
+          <pattern
+            id={`cut-${layer}-${axis}`}
+            href={`#hatch-${layer}`}
+            patternTransform={`matrix(${matrices[axis]})`}
+          />
+        ))}
+        <g id={`slab-${layer}`} class="solid" set:html={drawLayer(layer)} />
+      </Fragment>
+    ))}
+  </defs>
+</svg>
+
+<style is:global>
+  .defs {
+    position: absolute;
+  }
+
+  .solid * {
+    stroke: var(--ink);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .solid .t {
+    fill: var(--paper);
+  }
+
+  .solid .f {
+    fill: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  }
+
+  .solid .c {
+    fill: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  }
+
+  .solid .s {
+    fill: color-mix(in srgb, var(--ink) 14%, var(--paper));
+  }
+
+  .solid .l,
+  .solid .guide {
+    fill: none;
+  }
+
+  .solid .guide {
+    stroke: var(--ink-soft);
+    stroke-dasharray: 4 4;
+  }
+
+  .solid .at {
+    fill: var(--accent);
+  }
+
+  .solid .af {
+    fill: color-mix(in srgb, var(--ink) 12%, var(--accent));
+  }
+
+  .solid .as {
+    fill: color-mix(in srgb, var(--ink) 28%, var(--accent));
+  }
+</style>

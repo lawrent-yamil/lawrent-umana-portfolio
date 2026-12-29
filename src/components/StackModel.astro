@@ -1,0 +1,257 @@
+---
+/**
+ * The four layers as one model. The drawing is always there; where the device can, a script turns
+ * it into a live model that takes its place.
+ */
+import { drawGuides } from '../model/drawing';
+import { gap, sheet } from '../model/stack';
+import { layerNames, layers, type Lang, type Layer } from '../site';
+
+interface Props {
+  lang: Lang;
+  /** What each layer does when someone registers a sale. */
+  notes: Record<Layer, string>;
+  /** Text of the button that tells it. */
+  action: string;
+}
+
+const { lang, notes, action } = Astro.props;
+const guides = drawGuides();
+const last = layers.length - 1;
+---
+
+<stack-model style={`--sheet: ${sheet.height}; --gap: ${gap}; --top: ${-sheet.y}`}>
+  <div class="drawing">
+    <svg
+      viewBox={`${sheet.x} ${sheet.y} ${sheet.width} ${sheet.height}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {layers.toReversed().map((layer, i) => (
+        <g transform={`translate(0 ${(last - i) * gap})`}>
+          <use href={`#slab-${layer}`} />
+          {i < last && <g class="solid" transform={`translate(0 ${-gap})`} set:html={guides} />}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <button type="button" class="button" hidden>
+    {action}
+  </button>
+  <ol>
+    {layers.map((layer, i) => (
+      <li style={`--i: ${i}`}>
+        <a href={`#stack-${layer}`}>{layerNames[lang][layer]}</a>
+        <p>{notes[layer]}</p>
+      </li>
+    ))}
+  </ol>
+</stack-model>
+
+<script>
+  import '../scripts/stack-model';
+</script>
+
+<style>
+  stack-model {
+    /* One unit of the drawing, and the room for the names beside it. */
+    --unit: calc(var(--height) / var(--sheet));
+    --names: 9.5rem;
+
+    position: relative;
+    display: block;
+    width: calc(300 * var(--unit) + var(--names));
+    height: var(--height);
+  }
+
+  .drawing {
+    width: calc(300 * var(--unit));
+    height: 100%;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .button {
+    position: absolute;
+    top: 0;
+    left: calc(300 * var(--unit) + 0.75rem);
+    min-height: 2.25rem;
+    white-space: nowrap;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  .button[hidden] {
+    display: none;
+  }
+
+  .button:disabled {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: default;
+  }
+
+  li {
+    position: absolute;
+    top: calc((var(--top) + 6 + var(--gap) * var(--i)) * var(--unit));
+    left: calc(300 * var(--unit) + 0.75rem);
+    right: 0;
+    line-height: 1.35;
+  }
+
+  /* From the corner of the slab to its name. */
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(-0.75rem - 5 * var(--unit));
+    width: calc(0.4rem + 5 * var(--unit));
+    border-top: 1px solid var(--ink);
+  }
+
+  a {
+    display: block;
+    margin-top: -0.6rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration-color: transparent;
+  }
+
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  p {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+
+  li.now::before {
+    margin-top: -0.5px;
+    border-top: 2px solid var(--accent);
+  }
+
+  li.now a {
+    color: var(--accent-ink);
+  }
+
+  li.now p {
+    color: var(--ink);
+  }
+
+  /* On a phone only the names fit beside the model. The step goes under it, next to the button. */
+  @media (max-width: 34rem) {
+    stack-model {
+      --foot: 4.25rem;
+
+      width: 100%;
+      height: calc(var(--height) + var(--foot));
+    }
+
+    .drawing {
+      height: var(--height);
+    }
+
+    .button {
+      top: auto;
+      bottom: 0;
+      left: 0.5rem;
+      min-height: 2.75rem;
+    }
+
+    li {
+      position: static;
+    }
+
+    li::before,
+    a {
+      position: absolute;
+      top: calc((var(--top) + 6 + var(--gap) * var(--i)) * var(--unit));
+    }
+
+    li::before {
+      left: calc(295 * var(--unit));
+    }
+
+    a {
+      left: calc(300 * var(--unit) + 0.6rem);
+      right: 0;
+      font-size: clamp(0.75rem, 3.6vw, 0.875rem);
+      line-height: 1.3;
+    }
+
+    p {
+      position: absolute;
+      bottom: 0;
+      left: 10rem;
+      right: 0.25rem;
+      display: grid;
+      align-content: center;
+      min-height: 2.75rem;
+      line-height: 1.35;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    li.now p,
+    ol:not(:has(.now)) li:first-child p {
+      opacity: 1;
+    }
+  }
+</style>
+
+<style is:global>
+  .stack-canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* The live model covers its drawing. Both have the same lines in the same place. */
+  [data-stack='live'] stack-model svg {
+    opacity: 0;
+  }
+
+  [data-stack='live'] stack-model .drawing {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  [data-stack='live'] stack-model .drawing:active {
+    cursor: grabbing;
+  }
+
+  [data-stack='live'][data-stack-flies] [data-dock] use {
+    visibility: hidden;
+  }
+
+  html:not([data-stack='live']) .stack-canvas {
+    display: none;
+  }
+
+  @media print {
+    .stack-canvas,
+    stack-model .button {
+      display: none;
+    }
+
+    [data-stack='live'] stack-model svg {
+      opacity: 1;
+    }
+
+    [data-stack='live'][data-stack-flies] [data-dock] use {
+      visibility: visible;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@
 import type { SvgComponent } from 'astro/types';
 import { layerNames, type Lang, type Layer } from '../site';
 import Hatch from './Hatch.astro';
+import Slab from './Slab.astro';
 
 interface Props {
   lang: Lang;
@@ -20,7 +21,7 @@ const { lang, rows } = Astro.props;
 <ol>
   {
     rows.map(({ layer, note, tech, text }) => (
-      <li>
+      <li id={`stack-${layer}`}>
         <div class="material">
           <Hatch layer={layer} />
         </div>
@@ -39,6 +40,9 @@ const { lang, rows } = Astro.props;
           </ul>
         )}
         {text && <p class="text">{text}</p>}
+        <div class="dock" data-dock>
+          <Slab layer={layer} />
+        </div>
       </li>
     ))
   }
@@ -47,8 +51,15 @@ const { lang, rows } = Astro.props;
 <style>
   ol > li {
     display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr);
+    grid-template-columns: 1.75rem minmax(0, 1fr) 8rem;
     border-top: 1px solid var(--ink);
+    scroll-margin-top: 20vh;
+  }
+
+  .dock {
+    grid-area: 1 / 3;
+    align-self: center;
+    padding-right: 0.75rem;
   }
 
   .material {
@@ -71,6 +82,7 @@ const { lang, rows } = Astro.props;
     flex-wrap: wrap;
     align-items: center;
     gap: 1.1rem 0.5rem;
+    grid-column: 2 / -1;
     padding: 1.1rem 0.6rem 1.35rem;
   }
 
@@ -86,14 +98,48 @@ const { lang, rows } = Astro.props;
   }
 
   .text {
+    grid-column: 2 / -1;
     padding: 0.6rem 1.1rem 1.35rem;
     max-width: 42rem;
   }
 
   @media (min-width: 48rem) {
     ol > li {
-      grid-template-columns: 4.5rem 14rem minmax(0, 1fr);
-      min-height: 7.5rem;
+      grid-template-columns: 4.5rem 13rem minmax(0, 1fr);
+    }
+
+    .name {
+      align-self: end;
+      padding: 1.25rem 0 0 1.5rem;
+    }
+
+    .dock {
+      grid-area: 2 / 2;
+      align-self: start;
+      padding: 0 0 0.75rem 1rem;
+    }
+
+    ul,
+    .text {
+      grid-area: 1 / 3 / span 2;
+      align-self: center;
+      padding: 1.5rem 1.25rem 1.5rem 1.5rem;
+    }
+
+    /* Four logos per row. */
+    ul {
+      max-width: 27.5rem;
+    }
+
+    .text {
+      padding-right: 2rem;
+    }
+  }
+
+  @media (min-width: 66rem) {
+    ol > li {
+      grid-template-columns: 4.5rem 13rem minmax(0, 1fr) 15.25rem;
+      min-height: 10rem;
     }
 
     .material {
@@ -102,17 +148,18 @@ const { lang, rows } = Astro.props;
 
     .name {
       align-self: center;
-      padding: 1.5rem 1rem 1.5rem 1.5rem;
+      padding-bottom: 1.25rem;
     }
 
     ul,
     .text {
-      align-self: center;
-      padding: 1.5rem 1.25rem 1.5rem 0.5rem;
+      grid-area: auto;
     }
 
-    .text {
-      padding-right: 2rem;
+    .dock {
+      grid-area: auto;
+      align-self: center;
+      padding: 0.25rem 1.5rem 0.25rem 0;
     }
   }
 

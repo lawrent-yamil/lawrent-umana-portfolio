@@ -29,6 +29,8 @@ import Experience from '../components/Experience.astro';
 import Facts from '../components/Facts.astro';
 import ForecastChart from '../components/ForecastChart.astro';
 import Frame from '../components/Frame.astro';
+import SolidDefs from '../components/SolidDefs.astro';
+import StackModel from '../components/StackModel.astro';
 import Strata from '../components/Strata.astro';
 import Base from '../layouts/Base.astro';
 import { inventory, profile, routes, site, type Lang } from '../site';
@@ -48,6 +50,13 @@ const t = {
     intro:
       'I build systems end to end: interface, logic, data, and the infrastructure underneath. Currently focused on AI assisted full stack development and systems integration.',
     projects: 'View projects',
+    sale: 'Follow a sale',
+    saleNotes: {
+      interface: 'Someone registers a sale.',
+      logic: 'The API checks that there is enough stock.',
+      data: 'The sale and its stock movement are saved together.',
+      infrastructure: 'It all runs in containers, and every change is tested before it is deployed.',
+    },
     facts: [
       { label: 'Role', value: 'Full Stack Developer' },
       { label: 'Based in', value: 'San José, Costa Rica' },
@@ -83,6 +92,13 @@ const t = {
     intro:
       'Construyo sistemas de punta a punta: interfaz, lógica, datos y la infraestructura debajo. Actualmente enfocado en desarrollo full stack asistido por IA e integración de sistemas.',
     projects: 'Ver proyectos',
+    sale: 'Seguir una venta',
+    saleNotes: {
+      interface: 'Alguien registra una venta.',
+      logic: 'La API revisa que haya suficiente inventario.',
+      data: 'La venta y su salida de inventario se guardan juntas.',
+      infrastructure: 'Todo corre en contenedores, y cada cambio se prueba antes de desplegarse.',
+    },
     facts: [
       { label: 'Rol', value: 'Desarrollador Full Stack' },
       { label: 'Ubicación', value: 'San José, Costa Rica' },
@@ -140,15 +156,21 @@ const jsonLd = {
     }
   </Fragment>
 
+  <SolidDefs />
   <section id="hero" class="wrap">
     <Frame>
       <div class="hero">
-        <p class="available">{t.available}</p>
-        <h1>Lawrent<br />Umaña Jimenes</h1>
-        <p class="intro">{t.intro}</p>
-        <div class="buttons">
-          <a class="button main" href={routes.projects[lang]}>{t.projects}</a>
-          <CvButtons lang={lang} />
+        <div class="words">
+          <p class="available">{t.available}</p>
+          <h1>Lawrent<br />Umaña Jimenes</h1>
+          <p class="intro">{t.intro}</p>
+          <div class="buttons">
+            <a class="button main" href={routes.projects[lang]}>{t.projects}</a>
+            <CvButtons lang={lang} />
+          </div>
+        </div>
+        <div class="model">
+          <StackModel lang={lang} notes={t.saleNotes} action={t.sale} />
         </div>
       </div>
       <Facts items={t.facts} />
@@ -262,8 +284,26 @@ const jsonLd = {
     padding-top: clamp(0.75rem, 2vw, 1.5rem);
   }
 
-  .hero {
+  .words {
     padding: clamp(1.75rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  }
+
+  .model {
+    --height: clamp(20rem, 100vw, 28rem);
+
+    display: grid;
+    justify-content: center;
+    padding: 1.5rem 0.75rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  @media (max-width: 34rem) {
+    .model {
+      --height: clamp(18rem, 96vw, 24rem);
+
+      display: block;
+      padding: 1.25rem 0.25rem 1rem;
+    }
   }
 
   .available {
@@ -284,7 +324,7 @@ const jsonLd = {
   }
 
   .intro {
-    max-width: 38rem;
+    max-width: 34rem;
     margin-block: 1.5rem 2rem;
     font-size: var(--text-lg);
     line-height: 1.5;
@@ -338,6 +378,38 @@ const jsonLd = {
   }
 
   @media (min-width: 60rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .words {
+      padding: 2.5rem 0 2.5rem clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .words h1 {
+      font-size: clamp(4rem, 1.4rem + 5vw, 5.5rem);
+    }
+
+    .words .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+    }
+
+    .words .main {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+
+    .model {
+      --height: clamp(27rem, min(100svh - 18.5rem, 46vw), 34.5rem);
+
+      padding: 2rem 0.75rem 1.5rem 0;
+      border-top: 0;
+    }
+
     .featured {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }

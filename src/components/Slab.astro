@@ -1,0 +1,16 @@
+---
+/** One layer of the model, drawn alone. */
+import { tile } from '../model/stack';
+import type { Layer } from '../site';
+
+interface Props {
+  layer: Layer;
+}
+
+const { layer } = Astro.props;
+const viewBox = `${tile.x} ${tile.y} ${tile.width} ${tile.height}`;
+---
+
+<svg class="slab" viewBox={viewBox} aria-hidden="true" focusable="false">
+  <use href={`#slab-${layer}`}></use>
+</svg>

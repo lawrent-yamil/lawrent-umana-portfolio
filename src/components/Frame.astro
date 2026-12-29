@@ -29,4 +29,11 @@
       var(--mark) right 8px bottom 0 / 1px 6px;
     background-repeat: no-repeat;
   }
+
+  /* Browsers that save ink print these backgrounds as white, over everything in the frame. */
+  @media print {
+    .frame::before {
+      display: none;
+    }
+  }
 </style>

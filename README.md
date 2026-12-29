@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/lawrent-yamil/lawrent-umana-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/lawrent-yamil/lawrent-umana-portfolio/actions/workflows/ci.yml)
 
-My personal site, in English and Spanish. Built with [Astro](https://astro.build) as a fully static site.
+My personal site, in English and Spanish. Built with [Astro](https://astro.build) as a fully static site, with two live models in [Three.js](https://threejs.org).
 
 **Live:** [lawrent-umana-portfolio.netlify.app](https://lawrent-umana-portfolio.netlify.app/)
 
@@ -21,12 +21,23 @@ My personal site, in English and Spanish. Built with [Astro](https://astro.build
 
 `/robots.txt` and `/sitemap.xml` are served from the root. The sitemap is generated from the same route map as the navigation.
 
+## The live models
+
+- **The stack**, on the home page. Four layers that can be turned by hand. A button follows a sale from the form to the servers and back, and on wide screens each layer flies to its row of the technology table as the page scrolls.
+- **The sales landscape**, on the page of Inventory Demand Forecasting. Two years of weekly sales of the 24 products of the demo, with the 8 weeks the model expects next. It turns by hand, and choosing a product unfolds it as a chart that can be read week by week.
+
+Both start as SVG drawn at build time from the same geometry, so the live version takes the place of the drawing without a jump. Three.js is a separate file of 138 kB compressed. It is only requested near a model, after the page has loaded, and never without WebGL 2 or with data saving on. In those cases the drawing stays.
+
+They draw only while something moves, follow the light and dark themes, respect the reduced motion setting and work with the keyboard. The figures of the landscape are also in a table.
+
 ## How it is organized
 
 ```
 public/            CV files, robots.txt, icons and social images
 src/site.ts        Route map, contact links and layer names
-src/data/          CV content in both languages and the chart data
+src/data/          CV content in both languages and the data of the charts
+src/model/         Geometry shared by the drawings and the live models
+src/scripts/       The live models: scenes in Three.js and what connects them to the page
 src/pages/         One small file per route and language, plus the sitemap
 src/views/         The pages. Each one receives the language and holds its texts
 src/components/    Shared pieces: header, chart, cross section, buttons

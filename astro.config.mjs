@@ -7,6 +7,8 @@ export default defineConfig({
   vite: {
     build: {
       cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+      // Three.js is one file of about 560 kB, and only the pages with a live model ask for it.
+      chunkSizeWarningLimit: 600,
     },
   },
   fonts: [
