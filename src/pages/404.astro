@@ -1,0 +1,31 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import Base from '../layouts/Base.astro';
+import { routes } from '../site';
+---
+
+<Base
+  lang="en"
+  title="Page not found, Lawrent Umaña Jimenes"
+  description="This address does not exist. Esta dirección no existe."
+>
+  <PageHeader title="Page not found">
+    <p>This address does not exist. The page may have moved.</p>
+    <p lang="es">Esta dirección no existe. Puede que la página haya cambiado de lugar.</p>
+    <div class="buttons" slot="actions">
+      <a class="button main" href={routes.home.en}>Go to the home page</a>
+      <a class="button" href={routes.home.es} lang="es" hreflang="es">Ir al inicio en español</a>
+    </div>
+  </PageHeader>
+  <div class="space"></div>
+</Base>
+
+<style>
+  .space {
+    height: var(--section);
+  }
+
+  p + p {
+    margin-top: 0.75rem;
+  }
+</style>

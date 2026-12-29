@@ -1,0 +1,51 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Facts from './Facts.astro';
+import Frame from './Frame.astro';
+
+interface Props {
+  title: string;
+  facts?: ComponentProps<typeof Facts>['items'];
+}
+
+const { title, facts } = Astro.props;
+---
+
+<div class="wrap">
+  <Frame>
+    <div class="text">
+      <h1>{title}</h1>
+      <div class="lead"><slot /></div>
+      {
+        Astro.slots.has('actions') && (
+          <div class="actions">
+            <slot name="actions" />
+          </div>
+        )
+      }
+    </div>
+    {facts && <Facts items={facts} />}
+  </Frame>
+</div>
+
+<style>
+  .wrap {
+    padding-top: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .text {
+    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  }
+
+  .lead {
+    max-width: 40rem;
+    margin-top: 1.25rem;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .actions {
+    margin-top: 2rem;
+  }
+</style>

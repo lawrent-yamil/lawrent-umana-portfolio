@@ -1,0 +1,588 @@
+---
+/**
+ * Weekly sales of one product, what the model predicted for weeks it had not seen, and its
+ * forecast. The lines are stretched SVG and the labels are HTML, so text keeps its size on a phone.
+ */
+import demo from '../data/inventory-demo.json';
+import type { Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+  /** Adds the same numbers as a table. */
+  table?: boolean;
+}
+
+interface Week {
+  week: string;
+  sold?: number;
+  model?: number;
+  average?: number;
+  lower?: number;
+  upper?: number;
+}
+
+const { lang, table = false } = Astro.props;
+const locale = lang === 'es' ? 'es-CR' : 'en-US';
+
+const t = {
+  en: {
+    label: 'Weekly units sold, model prediction and forecast',
+    sold: 'Units sold',
+    model: 'Model',
+    average: 'Average of the last 4 weeks before the test',
+    averageShort: '4-week average',
+    range: '80% range',
+    test: '12 test\u00a0weeks',
+    forecast: 'Next 8\u00a0weeks',
+    week: 'Week of',
+    hint: 'Units per week. Hover or touch the chart to read each week, or use the arrow keys.',
+    table: 'See the numbers in a table',
+    to: 'to',
+  },
+  es: {
+    label: 'Unidades vendidas por semana, predicción del modelo y pronóstico',
+    sold: 'Unidades vendidas',
+    model: 'Modelo',
+    average: 'Promedio de las 4 semanas previas a la prueba',
+    averageShort: 'Promedio de 4 semanas',
+    range: 'Rango del 80%',
+    test: '12\u00a0semanas de\u00a0prueba',
+    forecast: 'Próximas 8\u00a0semanas',
+    week: 'Semana del',
+    hint: 'Unidades por semana. Pasa el cursor o toca el gráfico para leer cada semana, o usa las flechas.',
+    table: 'Ver los números en una tabla',
+    to: 'a',
+  },
+}[lang];
+
+const weeks: Week[] = demo.weeks;
+const top = 70;
+const ticks = [0, 20, 40, 60];
+const last = weeks.length - 1;
+
+const left = (index: number) => (index / last) * 100;
+const down = (units: number) => 100 - (units / top) * 100;
+const round = (value: number) => Math.round(value * 100) / 100;
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const dates = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options });
+const longDate = dates({ day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = dates({ day: 'numeric', month: 'short', year: 'numeric' });
+const month = dates({ month: 'short' });
+/** Three letters, as in the CV: Spanish gives "sept." for September. */
+const monthName = (date: Date) => month.format(date).slice(0, 3);
+
+/** One path per run of weeks that have the value, so separate stretches stay separate. */
+const line = (value: (week: Week) => number | undefined) => {
+  let pen = 'M';
+  return weeks
+    .map((week, index) => {
+      const units = value(week);
+      if (units === undefined) {
+        pen = 'M';
+        return '';
+      }
+      const point = `${pen}${round(left(index))} ${round(down(units))}`;
+      pen = 'L';
+      return point;
+    })
+    .join('');
+};
+
+const testStart = weeks.findIndex((week) => week.average !== undefined);
+const testEnd = weeks.findLastIndex((week) => week.average !== undefined);
+const forecastStart = weeks.findIndex((week) => week.upper !== undefined);
+
+const paths = {
+  sold: line((week) => week.sold),
+  tested: line((week) => (week.average === undefined ? undefined : week.model)),
+  forecast: line((week) => (week.upper === undefined ? undefined : week.model)),
+  average: line((week) => week.average),
+  band:
+    weeks
+      .slice(forecastStart)
+      .map(
+        (week, index) =>
+          `${index ? 'L' : 'M'}${round(left(forecastStart + index))} ${round(down(week.upper ?? 0))}`,
+      )
+      .join('') +
+    weeks
+      .slice(forecastStart)
+      .map((week, index) => `L${round(left(forecastStart + index))} ${round(down(week.lower ?? 0))}`)
+      .reverse()
+      .join('') +
+    'Z',
+};
+
+const months = weeks
+  .map((week, index) => ({ date: new Date(week.week), index }))
+  .filter(({ date }) => date.getUTCDate() <= 7);
+
+const points = weeks.map((week, index) => ({
+  x: round(left(index)),
+  date: longDate.format(new Date(week.week)),
+  sold: week.sold === undefined ? undefined : [round(down(week.sold)), number.format(week.sold)],
+  model:
+    week.model === undefined ? undefined : [round(down(week.model)), number.format(week.model)],
+  average: week.average === undefined ? undefined : number.format(week.average),
+  range:
+    week.lower === undefined || week.upper === undefined
+      ? undefined
+      : `${number.format(week.lower)} ${t.to} ${number.format(week.upper)}`,
+}));
+---
+
+<forecast-chart
+  data-points={JSON.stringify(points)}
+  data-start={testEnd}
+  data-label={t.label}
+  data-week={t.week}
+>
+  <ul class="legend">
+    <li><i class="line sold"></i>{t.sold}</li>
+    <li><i class="line model"></i>{t.model}</li>
+    <li><i class="line average"></i>{t.average}</li>
+    <li><i class="band"></i>{t.range}</li>
+  </ul>
+
+  <div class="chart num">
+    <div class="spans" aria-hidden="true">
+      <span style={`left:${left(testStart - 0.5)}%;width:${left(testEnd - testStart + 1)}%`}>
+        {t.test}
+      </span>
+      <span style={`left:${left(forecastStart - 0.4)}%;width:${left(last - forecastStart + 0.4)}%`}>
+        {t.forecast}
+      </span>
+    </div>
+
+    <div class="plot">
+      <div
+        class="tested"
+        style={`left:${left(testStart - 0.5)}%;width:${left(testEnd - testStart + 1)}%`}
+      >
+      </div>
+      {
+        ticks.map((tick) => (
+          <span class="tick" style={`top:${down(tick)}%`}>
+            <b>{tick}</b>
+          </span>
+        ))
+      }
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t.label}>
+        <path class="band" d={paths.band}></path>
+        <path class="average" d={paths.average}></path>
+        <path class="sold" d={paths.sold}></path>
+        <path class="model" d={paths.tested}></path>
+        <path class="model" d={paths.forecast}></path>
+      </svg>
+      <div class="cursor" hidden>
+        <i class="dot sold"></i>
+        <i class="dot model"></i>
+      </div>
+      <div class="reading" hidden>
+        <p data-date></p>
+        <dl>
+          <div data-row="sold">
+            <dt><i class="line sold"></i>{t.sold}</dt>
+            <dd></dd>
+          </div>
+          <div data-row="model">
+            <dt><i class="line model"></i>{t.model}</dt>
+            <dd></dd>
+          </div>
+          <div data-row="average">
+            <dt><i class="line average"></i>{t.averageShort}</dt>
+            <dd></dd>
+          </div>
+          <div data-row="range">
+            <dt><i class="band"></i>{t.range}</dt>
+            <dd></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="months" aria-hidden="true">
+      {
+        months.map(({ date, index }) => (
+          <span style={`left:${left(index)}%`}>{monthName(date)}</span>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="hint soft">{t.hint}</p>
+
+  {
+    table && (
+      <details>
+        <summary>{t.table}</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label={t.label}>
+          <table class="num">
+            <thead>
+              <tr>
+                <th scope="col">{t.week}</th>
+                <th scope="col">{t.sold}</th>
+                <th scope="col">{t.model}</th>
+                <th scope="col">{t.averageShort}</th>
+                <th scope="col">{t.range}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((week, index) => (
+                <tr>
+                  <th scope="row">{shortDate.format(new Date(week.week))}</th>
+                  <td>{points[index].sold?.[1]}</td>
+                  <td>{points[index].model?.[1]}</td>
+                  <td>{points[index].average}</td>
+                  <td>{points[index].range}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    )
+  }
+</forecast-chart>
+
+<script>
+  interface Point {
+    x: number;
+    date: string;
+    sold?: [number, string];
+    model?: [number, string];
+    average?: string;
+    range?: string;
+  }
+
+  class ForecastChart extends HTMLElement {
+    connectedCallback() {
+      const points: Point[] = JSON.parse(this.dataset.points ?? '[]');
+      const plot = this.querySelector<HTMLElement>('.plot')!;
+      const cursor = this.querySelector<HTMLElement>('.cursor')!;
+      const reading = this.querySelector<HTMLElement>('.reading')!;
+      const date = this.querySelector<HTMLElement>('[data-date]')!;
+      const dots = {
+        sold: cursor.querySelector<HTMLElement>('.sold')!,
+        model: cursor.querySelector<HTMLElement>('.model')!,
+      };
+      const rows = [...this.querySelectorAll<HTMLElement>('[data-row]')].map((row) => ({
+        row,
+        key: row.dataset.row as 'sold' | 'model' | 'average' | 'range',
+        name: row.querySelector('dt')!.textContent!.trim(),
+        value: row.querySelector('dd')!,
+      }));
+      let current = Number(this.dataset.start);
+
+      const show = (index: number) => {
+        current = Math.max(0, Math.min(points.length - 1, index));
+        const point = points[current];
+        const spoken = [`${this.dataset.week} ${point.date}`];
+        date.textContent = spoken[0];
+        for (const { row, key, name, value } of rows) {
+          const content = point[key];
+          const text = Array.isArray(content) ? content[1] : content;
+          row.hidden = text === undefined;
+          value.textContent = text ?? '';
+          if (text !== undefined) spoken.push(`${name}: ${text}`);
+        }
+        for (const key of ['sold', 'model'] as const) {
+          dots[key].hidden = !point[key];
+          dots[key].style.top = `${point[key]?.[0] ?? 0}%`;
+        }
+        cursor.style.left = `${point.x}%`;
+        cursor.hidden = false;
+        reading.hidden = false;
+        const room = plot.clientWidth - reading.offsetWidth;
+        const x = (point.x / 100) * plot.clientWidth;
+        const beside = x > reading.offsetWidth + 16 ? x - reading.offsetWidth - 14 : x + 14;
+        reading.style.left = `${Math.max(0, Math.min(room, beside))}px`;
+        plot.setAttribute('aria-valuenow', String(current));
+        plot.setAttribute('aria-valuetext', spoken.join(', '));
+      };
+
+      const hide = () => {
+        cursor.hidden = true;
+        reading.hidden = true;
+      };
+
+      plot.tabIndex = 0;
+      plot.setAttribute('role', 'slider');
+      plot.setAttribute('aria-label', this.dataset.label ?? '');
+      plot.setAttribute('aria-valuemin', '0');
+      plot.setAttribute('aria-valuemax', String(points.length - 1));
+      plot.setAttribute('aria-valuenow', String(current));
+
+      const follow = (event: PointerEvent) => {
+        const box = plot.getBoundingClientRect();
+        show(Math.round(((event.clientX - box.left) / box.width) * (points.length - 1)));
+      };
+      plot.addEventListener('pointermove', follow);
+      plot.addEventListener('pointerdown', follow);
+      plot.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse' && document.activeElement !== plot) hide();
+      });
+      plot.addEventListener('focus', () => {
+        if (plot.matches(':focus-visible')) show(current);
+      });
+      plot.addEventListener('blur', hide);
+      plot.addEventListener('keydown', (event) => {
+        const target = {
+          ArrowLeft: current - 1,
+          ArrowDown: current - 1,
+          ArrowRight: current + 1,
+          ArrowUp: current + 1,
+          Home: 0,
+          End: points.length - 1,
+        }[event.key];
+        if (event.key === 'Escape') hide();
+        if (target === undefined) return;
+        event.preventDefault();
+        show(target);
+      });
+    }
+  }
+
+  customElements.define('forecast-chart', ForecastChart);
+</script>
+
+<style>
+  forecast-chart {
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    font-size: var(--text-sm);
+  }
+
+  .legend li,
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  i.line {
+    flex: none;
+    width: 1.25rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  i.line.model {
+    border-color: var(--accent);
+  }
+
+  i.line.average {
+    border-top: 2px dashed var(--ink-soft);
+  }
+
+  i.band {
+    flex: none;
+    width: 1.25rem;
+    height: 0.75rem;
+    background: var(--accent-wash);
+    border-block: 1px solid var(--accent);
+  }
+
+  .chart {
+    margin-top: 1.25rem;
+    padding-left: 1.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .spans {
+    position: relative;
+    height: 2.6em;
+    line-height: 1.2;
+  }
+
+  .spans span {
+    position: absolute;
+    bottom: 0.4em;
+    padding-inline: 0.35em;
+  }
+
+  .plot {
+    position: relative;
+    height: clamp(15rem, 34vw, 22rem);
+    border-bottom: 1px solid var(--ink-soft);
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .tested {
+    position: absolute;
+    inset-block: 0;
+    background: var(--paper-dim);
+    border-inline: 1px solid var(--line-strong);
+  }
+
+  .tick {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .tick b {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink-soft);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  path.sold {
+    stroke: var(--ink);
+  }
+
+  path.model {
+    stroke: var(--accent);
+  }
+
+  path.average {
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    stroke-linecap: butt;
+  }
+
+  path.band {
+    fill: var(--accent-wash);
+  }
+
+  .cursor {
+    position: absolute;
+    inset-block: 0;
+    width: 0;
+    border-left: 1px solid var(--ink-soft);
+    pointer-events: none;
+  }
+
+  .dot {
+    position: absolute;
+    left: -5.5px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .dot.model {
+    background: var(--accent);
+  }
+
+  .reading {
+    position: absolute;
+    top: 0.5rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    pointer-events: none;
+    line-height: 1.45;
+  }
+
+  .reading p {
+    font-weight: 600;
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  dd {
+    font-weight: 600;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .months {
+    position: relative;
+    height: 2em;
+    color: var(--ink-soft);
+  }
+
+  .months span {
+    position: absolute;
+    top: 0.4em;
+    transform: translateX(-50%);
+  }
+
+  .hint {
+    margin-top: 0.75rem;
+    font-size: var(--text-sm);
+  }
+
+  details {
+    margin-top: 1rem;
+  }
+
+  summary {
+    width: fit-content;
+    padding-block: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .scroll {
+    max-height: 24rem;
+    margin-top: 0.75rem;
+    overflow: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.85rem;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th:first-child {
+    text-align: left;
+    font-weight: 500;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--paper-dim);
+    font-weight: 600;
+  }
+</style>

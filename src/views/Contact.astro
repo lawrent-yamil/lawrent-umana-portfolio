@@ -1,0 +1,133 @@
+---
+import ContactList from '../components/ContactList.astro';
+import CvButtons from '../components/CvButtons.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Base from '../layouts/Base.astro';
+import type { Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    metaTitle: 'Contact, Lawrent Umaña Jimenes',
+    description:
+      'Email, LinkedIn, GitHub and phone of Lawrent Umaña Jimenes, Full Stack Developer in Costa Rica, available for remote work.',
+    title: "Let’s build something.",
+    lead: "Open to remote Full Stack, Backend, Frontend, and Integration Engineering roles. If something you’re building could use another set of hands, I’d like to hear about it.",
+    reach: 'Where to reach me',
+    before: 'Before you write',
+    facts: [
+      ['Languages', 'Write in Spanish or English. Spanish is my native language and my English is B2.'],
+      ['Location', 'San José, Costa Rica.'],
+      ['Time zone', 'UTC−6 all year, the same as Chicago in winter and one hour behind it in summer.'],
+    ],
+    now: 'Local time now:',
+    cv: 'CV',
+  },
+  es: {
+    metaTitle: 'Contacto, Lawrent Umaña Jimenes',
+    description:
+      'Correo, LinkedIn, GitHub y teléfono de Lawrent Umaña Jimenes, Desarrollador Full Stack en Costa Rica, disponible para trabajo remoto.',
+    title: 'Construyamos algo.',
+    lead: 'Disponible para roles remotos de Full Stack, Backend, Frontend e Integración. Si algo que estás construyendo necesita otro par de manos, me encantaría escucharte.',
+    reach: 'Dónde encontrarme',
+    before: 'Antes de escribir',
+    facts: [
+      ['Idiomas', 'Escríbeme en español o en inglés. El español es mi idioma nativo y mi inglés es B2.'],
+      ['Ubicación', 'San José, Costa Rica.'],
+      ['Zona horaria', 'UTC−6 todo el año, igual que Ciudad de México.'],
+    ],
+    now: 'Hora actual:',
+    cv: 'CV',
+  },
+}[lang];
+
+const zone = t.facts.length - 1;
+---
+
+<Base lang={lang} page="contact" title={t.metaTitle} description={t.description}>
+  <PageHeader title={t.title}>
+    <p>{t.lead}</p>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.reach}</h2>
+      <ContactList lang={lang} full />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.before}</h2>
+      <dl>
+        {
+          t.facts.map(([label, value], index) => (
+            <div>
+              <dt>{label}</dt>
+              <dd class="soft">
+                {value}
+                {index === zone && (
+                  <span class="num" data-clock={t.now} data-locale={lang === 'es' ? 'es-CR' : 'en-US'} />
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.cv}</h2>
+      <div class="buttons"><CvButtons lang={lang} /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  if (clock) {
+    const format = new Intl.DateTimeFormat(clock.dataset.locale, {
+      timeZone: 'America/Costa_Rica',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const update = () => {
+      // Spanish times end in "p. m.", which already closes the sentence.
+      const time = format.format(new Date()).replace(/\.?$/, '.');
+      clock.textContent = `${clock.dataset.clock} ${time}`;
+    };
+    update();
+    setInterval(update, 15_000);
+  }
+</script>
+
+<style>
+  dl {
+    max-width: 44rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  dl > div {
+    display: grid;
+    gap: 0.1rem 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    dl > div {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+  }
+</style>

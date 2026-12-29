@@ -1,0 +1,32 @@
+---
+import { cvFiles, type Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+  /** Fill the button of the page's language. */
+  main?: boolean;
+}
+
+const { lang, main = false } = Astro.props;
+
+const labels = {
+  en: { en: 'Download CV in English', es: 'Download CV in Spanish' },
+  es: { en: 'Descargar CV en inglés', es: 'Descargar CV en español' },
+}[lang];
+
+const order: Lang[] = lang === 'en' ? ['en', 'es'] : ['es', 'en'];
+---
+
+{
+  order.map((file) => (
+    <a
+      class:list={['button', { main: main && file === lang }]}
+      href={cvFiles[file]}
+      hreflang={file}
+      type="application/pdf"
+      download
+    >
+      {labels[file]}
+    </a>
+  ))
+}

@@ -1,0 +1,32 @@
+---
+/** The drawing sheet: a border with crop marks outside its corners. */
+---
+
+<div class="frame">
+  <slot />
+</div>
+
+<style>
+  .frame {
+    --mark: linear-gradient(var(--ink), var(--ink));
+    position: relative;
+    border: 1px solid var(--ink);
+  }
+
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    pointer-events: none;
+    background:
+      var(--mark) left 0 top 8px / 6px 1px,
+      var(--mark) left 8px top 0 / 1px 6px,
+      var(--mark) right 0 top 8px / 6px 1px,
+      var(--mark) right 8px top 0 / 1px 6px,
+      var(--mark) left 0 bottom 8px / 6px 1px,
+      var(--mark) left 8px bottom 0 / 1px 6px,
+      var(--mark) right 0 bottom 8px / 6px 1px,
+      var(--mark) right 8px bottom 0 / 1px 6px;
+    background-repeat: no-repeat;
+  }
+</style>

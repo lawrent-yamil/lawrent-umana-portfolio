@@ -1,0 +1,191 @@
+---
+import CvButtons from '../components/CvButtons.astro';
+import Experience from '../components/Experience.astro';
+import PageHeader from '../components/PageHeader.astro';
+import cv from '../data/cv.json';
+import Base from '../layouts/Base.astro';
+import { inventory, profile, routes, type Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    metaTitle: 'CV, Lawrent Umaña Jimenes, Full Stack Developer',
+    description:
+      'CV of Lawrent Umaña Jimenes: experience, skills, projects and education. Download it as a PDF in English or Spanish.',
+    role: 'Full Stack Developer',
+    summary: 'Professional summary',
+    skills: 'Technical skills',
+    experience: 'Professional experience',
+    projects: 'Projects',
+    education: 'Education and languages',
+    inventoryDate: 'Nov 2026',
+    inventoryText:
+      'Inventory system that forecasts 8 weeks of demand per product with Scikit-Learn and recommends what to reorder. Next.js, TypeScript, FastAPI and PostgreSQL, with tests, CI and Docker.',
+    how: 'How it works',
+    demo: 'Demo',
+    code: 'Code',
+  },
+  es: {
+    metaTitle: 'CV, Lawrent Umaña Jimenes, Desarrollador Full Stack',
+    description:
+      'CV de Lawrent Umaña Jimenes: experiencia, habilidades, proyectos y educación. Descárgalo en PDF en español o en inglés.',
+    role: 'Desarrollador Full Stack',
+    summary: 'Perfil profesional',
+    skills: 'Habilidades técnicas',
+    experience: 'Experiencia profesional',
+    projects: 'Proyectos',
+    education: 'Educación e idiomas',
+    inventoryDate: 'Nov 2026',
+    inventoryText:
+      'Sistema de inventario que pronostica 8 semanas de demanda por producto con Scikit-Learn y recomienda qué comprar. Next.js, TypeScript, FastAPI y PostgreSQL, con pruebas, CI y Docker.',
+    how: 'Cómo funciona',
+    demo: 'Demo',
+    code: 'Código',
+  },
+}[lang];
+---
+
+<Base lang={lang} page="cv" title={t.metaTitle} description={t.description}>
+  <PageHeader title={profile.name}>
+    <p class="role">{t.role}</p>
+    <ul class="reach">
+      <li>San José, Costa Rica</li>
+      <li><a href={profile.phoneHref}>{profile.phone}</a></li>
+      <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a href={profile.linkedin}>linkedin.com/in/lawrent-umana-jimenes</a></li>
+      <li><a href={profile.github}>github.com/lawrent-yamil</a></li>
+    </ul>
+    <div class="buttons" slot="actions">
+      <CvButtons lang={lang} main />
+    </div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.summary}</h2>
+      <div class="prose"><p>{cv.summary[lang]}</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.skills}</h2>
+      <dl>
+        {
+          cv.skills.map(({ name, items }) => (
+            <div>
+              <dt>{name[lang]}</dt>
+              <dd>{items[lang]}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section experience">
+    <div class="wrap">
+      <h2>{t.experience}</h2>
+      <Experience lang={lang} full />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.projects}</h2>
+      <ul class="projects">
+        <li>
+          <p class="date">{t.inventoryDate}</p>
+          <h3>Inventory Demand Forecasting</h3>
+          <p>{t.inventoryText}</p>
+          <p class="links">
+            <a href={routes.inventory[lang]}>{t.how}</a>
+            <a href={inventory.demo}>{t.demo}</a>
+            <a href={inventory.repo}>{t.code}</a>
+          </p>
+        </li>
+        <li>
+          <p class="date">{cv.mep.date[lang]}</p>
+          <h3>{cv.mep.name[lang]}</h3>
+          <p>{cv.mep.text[lang]}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.education}</h2>
+      <div class="prose">
+        <p>
+          <strong>{cv.education.school}</strong><br />
+          {cv.education.degree[lang]}, <span class="num">{cv.education.date}</span>
+        </p>
+        <p>{cv.languages[lang]}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .role {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: 0.9rem;
+    font-size: 1rem;
+  }
+
+  .experience h2 {
+    margin-bottom: 1.75rem;
+  }
+
+  strong,
+  dt {
+    font-weight: 600;
+  }
+
+  dl {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  dl > div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .projects {
+    display: grid;
+    gap: 2.25rem;
+    max-width: 42rem;
+  }
+
+  .projects h3 {
+    margin-block: 0.15rem 0.5rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: 0.6rem;
+  }
+
+  @media (min-width: 40rem) {
+    dl > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+</style>

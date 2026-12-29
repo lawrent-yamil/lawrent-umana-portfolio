@@ -1,0 +1,281 @@
+{
+  "summary": {
+    "en": "Full Stack Developer with 4 years of experience building software for companies and clients. Co-founded Future Technologies CR, where I defined the architecture and built projects end to end with React, Next.js, TypeScript, Node.js, NestJS, Python, PostgreSQL, and MongoDB. Most recently, at H5 Industrial, I built web systems and integrated Machine Learning models for data analysis, and at Cap4 Lab I supported and deployed enterprise MuleSoft integrations on Azure.",
+    "es": "Desarrollador Full Stack con 4 años de experiencia construyendo software para empresas y clientes. Cofundé Future Technologies CR, donde definí la arquitectura y desarrollé proyectos de punta a punta con React, Next.js, TypeScript, Node.js, NestJS, Python, PostgreSQL y MongoDB. Más recientemente, en H5 Industrial, desarrollé sistemas web e integré modelos de Machine Learning para análisis de datos, y en Cap4 Lab di soporte y despliegue a integraciones empresariales con MuleSoft en Azure."
+  },
+  "jobs": [
+    {
+      "company": "H5 Industrial S.A.",
+      "date": {
+        "en": "Sep 2025 – Feb 2026",
+        "es": "Sep 2025 – Feb 2026"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Full Stack AI Software Engineer",
+            "es": "Ingeniero de Software Full Stack con IA"
+          }
+        }
+      ],
+      "layers": [
+        "interface",
+        "logic",
+        "data"
+      ],
+      "highlight": 0,
+      "points": {
+        "en": [
+          "Built 4 internal systems end to end for management and inventory: stock control, route management, task management by department, and sales and product analytics.",
+          "Owned the full stack: Next.js and TypeScript frontend, Python APIs with FastAPI, and PostgreSQL databases.",
+          "Implemented linear regression models with Scikit-Learn to identify patterns in sales and production data, integrated into the analytics application.",
+          "Worked with an AI-assisted development workflow (Claude Code, GitHub Copilot) that allowed me to deliver all 4 systems in under 6 months."
+        ],
+        "es": [
+          "Desarrollé de punta a punta 4 sistemas internos para gerencia e inventario: control de stock, gestión de rutas, gestión de tareas por departamento y análisis de ventas y productos.",
+          "Construí el stack completo con Next.js y TypeScript en el frontend, APIs en Python con FastAPI y bases de datos PostgreSQL.",
+          "Implementé modelos de regresión lineal con Scikit-Learn para identificar patrones en datos de ventas y producción, integrados en la aplicación de análisis.",
+          "Usé un flujo de desarrollo asistido por IA (Claude Code, GitHub Copilot) para entregar los 4 sistemas en menos de 6 meses."
+        ]
+      }
+    },
+    {
+      "company": "Cap4 Lab S.A.",
+      "date": {
+        "en": "Jan 2025 – Sep 2025",
+        "es": "Ene 2025 – Sep 2025"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Integration Engineer",
+            "es": "Ingeniero de Integración"
+          }
+        }
+      ],
+      "layers": [
+        "logic",
+        "infrastructure"
+      ],
+      "highlight": 2,
+      "points": {
+        "en": [
+          "Served as first responder for L3 support incidents and alerts on MuleSoft integrations across all 3 layers (Experience, Process, and System APIs), performing root-cause analysis.",
+          "Reduced alert noise by investigating the source of each alert: recalibrated thresholds for false alarms and fixed the underlying cause of the real ones.",
+          "Created GitLab and Azure DevOps CI/CD pipelines to deploy 15+ MuleSoft applications across Dev, QA, and Production on Azure and Linux.",
+          "Monitored integrations and on-premise servers daily with ELK Stack, New Relic, Dynatrace, and Anypoint Monitoring, and updated load balancer configurations."
+        ],
+        "es": [
+          "Atendí como primer respondedor los incidentes y alertas de soporte L3 en integraciones MuleSoft de las 3 capas (Experience, Process y System APIs), con análisis de causa raíz.",
+          "Reduje el ruido de alertas investigando el origen de cada una: recalibré los umbrales de las falsas alarmas y corregí la causa de las que sí indicaban un problema.",
+          "Creé pipelines de CI/CD en GitLab y Azure DevOps para desplegar más de 15 aplicaciones MuleSoft en Dev, QA y Producción (Azure y Linux).",
+          "Monitoreé a diario integraciones y servidores on-premise con ELK Stack, New Relic, Dynatrace y Anypoint Monitoring, y actualicé configuraciones de load balancers."
+        ]
+      }
+    },
+    {
+      "company": "Future Technologies CR",
+      "date": {
+        "en": "Feb 2022 – Feb 2025",
+        "es": "Feb 2022 – Feb 2025"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Co-founder & Full Stack Developer",
+            "es": "Cofundador y Desarrollador Full Stack"
+          }
+        }
+      ],
+      "layers": [
+        "interface",
+        "logic",
+        "data",
+        "infrastructure"
+      ],
+      "highlight": 0,
+      "points": {
+        "en": [
+          "Co-founded the company with 2 partners and built custom software end to end for SMBs in food, security, inventory, and finance.",
+          "Defined the technical architecture of our projects as the partner with the most development experience.",
+          "Developed REST APIs with NestJS, Node.js, and Python on PostgreSQL and MongoDB, and user interfaces with React, TypeScript, and Astro.",
+          "Implemented automated tests with Jest and PyTest, and deployed with Docker and GitLab CI/CD to Vercel, Railway, and client VPS servers.",
+          "Won and delivered the internal social platform for Costa Rica’s Ministry of Public Education (MEP)."
+        ],
+        "es": [
+          "Cofundé la empresa con 2 socios y desarrollé de punta a punta software a la medida para pymes de sectores como alimentos, seguridad, inventarios y finanzas.",
+          "Definí la arquitectura técnica de los proyectos como el socio con más experiencia en desarrollo.",
+          "Desarrollé APIs REST con NestJS, Node.js y Python sobre PostgreSQL y MongoDB, e interfaces con React, TypeScript y Astro.",
+          "Implementé pruebas con Jest y PyTest, y desplegué con Docker y GitLab CI/CD en Vercel, Railway y VPS de los clientes.",
+          "Ganamos y desarrollamos la plataforma social interna del MEP."
+        ]
+      }
+    },
+    {
+      "company": "Grupo Pasquí",
+      "date": {
+        "en": "Oct 2023 – Sep 2024",
+        "es": "Oct 2023 – Sep 2024"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Application Support Specialist",
+            "es": "Soporte Técnico de Aplicaciones"
+          },
+          "date": {
+            "en": "Dec 2023 – Sep 2024",
+            "es": "Dic 2023 – Sep 2024"
+          }
+        },
+        {
+          "title": {
+            "en": "Full Stack Developer Intern",
+            "es": "Practicante de Desarrollo Full Stack"
+          },
+          "date": {
+            "en": "Oct 2023 – Dec 2023",
+            "es": "Oct 2023 – Dic 2023"
+          }
+        }
+      ],
+      "layers": [
+        "interface",
+        "logic",
+        "data"
+      ],
+      "highlight": 0,
+      "points": {
+        "en": [
+          "As an intern, built an enterprise server management system end to end for systems architects and the infrastructure team, using Next.js, TypeScript, C# APIs, and an Oracle database.",
+          "Developed and maintained internal business applications, resolved user support tickets, and trained coworkers on these systems.",
+          "Optimized SQL Server queries to speed up internal applications."
+        ],
+        "es": [
+          "Como practicante, desarrollé de punta a punta un sistema de gestión de servidores empresariales para los arquitectos de sistemas y el equipo de infraestructura, con Next.js, TypeScript, APIs en C# y base de datos Oracle.",
+          "Desarrollé y mantuve las aplicaciones empresariales internas, resolví los tickets de soporte de los usuarios y capacité a mis compañeros en su uso.",
+          "Optimicé consultas en SQL Server para acelerar las aplicaciones internas."
+        ]
+      }
+    },
+    {
+      "company": "CENECOOP",
+      "date": {
+        "en": "Sep 2022",
+        "es": "Sep 2022"
+      },
+      "roles": [
+        {
+          "title": {
+            "en": "Software Development Intern",
+            "es": "Pasante de Desarrollo de Software"
+          }
+        }
+      ],
+      "layers": [
+        "logic"
+      ],
+      "highlight": 0,
+      "points": {
+        "en": [
+          "Built a Python data extraction pipeline (BeautifulSoup, Requests) that replaced a manual process, and automated the periodic delivery of email reports."
+        ],
+        "es": [
+          "Desarrollé en Python (BeautifulSoup, Requests) un pipeline de extracción de datos que reemplazó un proceso manual, y automaticé el envío periódico de reportes por correo."
+        ]
+      }
+    }
+  ],
+  "mep": {
+    "name": {
+      "en": "Internal social platform, Ministry of Public Education (MEP)",
+      "es": "Plataforma social interna, Ministerio de Educación Pública (MEP)"
+    },
+    "date": {
+      "en": "Jul 2023 – Oct 2023",
+      "es": "Jul 2023 – Oct 2023"
+    },
+    "role": {
+      "en": "Built with Future Technologies CR",
+      "es": "Desarrollado con Future Technologies CR"
+    },
+    "text": {
+      "en": "Project won and delivered with Future Technologies: full stack platform built with NestJS, Next.js, TypeScript, PostgreSQL, and JWT authentication, used by approximately 1,000 users.",
+      "es": "Proyecto ganado y desarrollado con Future Technologies: plataforma full stack con NestJS, Next.js, TypeScript, PostgreSQL y autenticación JWT, utilizada por aproximadamente 1,000 usuarios."
+    }
+  },
+  "skills": [
+    {
+      "name": {
+        "en": "Languages",
+        "es": "Lenguajes"
+      },
+      "items": {
+        "en": "TypeScript, JavaScript, Python, SQL",
+        "es": "TypeScript, JavaScript, Python, SQL"
+      }
+    },
+    {
+      "name": {
+        "en": "Frontend",
+        "es": "Frontend"
+      },
+      "items": {
+        "en": "React, Next.js, Tailwind CSS, Astro",
+        "es": "React, Next.js, Tailwind CSS, Astro"
+      }
+    },
+    {
+      "name": {
+        "en": "Backend",
+        "es": "Backend"
+      },
+      "items": {
+        "en": "Node.js, NestJS, FastAPI, REST APIs",
+        "es": "Node.js, NestJS, FastAPI, APIs REST"
+      }
+    },
+    {
+      "name": {
+        "en": "Databases",
+        "es": "Bases de datos"
+      },
+      "items": {
+        "en": "PostgreSQL, MongoDB, SQL Server, Oracle",
+        "es": "PostgreSQL, MongoDB, SQL Server, Oracle"
+      }
+    },
+    {
+      "name": {
+        "en": "Cloud and DevOps",
+        "es": "Cloud y DevOps"
+      },
+      "items": {
+        "en": "Docker, Git, GitLab CI/CD, Azure DevOps, Azure",
+        "es": "Docker, Git, GitLab CI/CD, Azure DevOps, Azure"
+      }
+    },
+    {
+      "name": {
+        "en": "Integration and AI",
+        "es": "Integración e IA"
+      },
+      "items": {
+        "en": "MuleSoft (Anypoint Platform), Scikit-Learn, AI-assisted development (Claude Code, GitHub Copilot)",
+        "es": "MuleSoft (Anypoint Platform), Scikit-Learn, desarrollo asistido por IA (Claude Code, GitHub Copilot)"
+      }
+    }
+  ],
+  "education": {
+    "school": "Colegio Técnico Profesional de Aserrí",
+    "degree": {
+      "en": "Web Development Technician",
+      "es": "Técnico en Desarrollo Web"
+    },
+    "date": "2021 – 2023"
+  },
+  "languages": {
+    "en": "Spanish (native), English (B2, upper-intermediate)",
+    "es": "Español (nativo), inglés (B2, intermedio-avanzado)"
+  }
+}

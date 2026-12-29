@@ -1,0 +1,83 @@
+---
+import cv from '../data/cv.json';
+import type { Lang, Layer } from '../site';
+import Core from './Core.astro';
+
+interface Props {
+  lang: Lang;
+  /** Every point of each job. Without it, the one that sums it up and the layers it touched. */
+  full?: boolean;
+}
+
+const { lang, full = false } = Astro.props;
+---
+
+<ol class="entries">
+  {
+    cv.jobs.map((job) => (
+      <li>
+        <p class="date">{job.date[lang]}</p>
+        <div class="entry">
+          <h3>{job.company}</h3>
+          {job.roles.map((role) => (
+            <p class="role num">
+              {role.title[lang]}
+              {'date' in role && role.date && <span class="soft">{role.date[lang]}</span>}
+            </p>
+          ))}
+          {full ? (
+            <ul>
+              {job.points[lang].map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="sum soft">{job.points[lang][job.highlight]}</p>
+          )}
+        </div>
+        {!full && <Core lang={lang} through={job.layers as Layer[]} />}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    font-weight: 500;
+  }
+
+  .role span {
+    font-weight: 400;
+    font-size: var(--text-sm);
+  }
+
+  .sum {
+    margin-top: 0.6rem;
+  }
+
+  ul {
+    margin-top: 0.9rem;
+  }
+
+  ul li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  ul li + li {
+    margin-top: 0.55rem;
+  }
+
+  ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6rem;
+    border-top: 1px solid var(--accent);
+  }
+</style>

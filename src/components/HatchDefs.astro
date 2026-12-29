@@ -1,0 +1,30 @@
+---
+/**
+ * Section drawings give each material its own hatch. Here each layer of a system has one:
+ * Hatch.astro and Core.astro fill shapes with these patterns.
+ */
+---
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch-interface" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1 -1M0 9 9 0M8 10 10 8" fill="none" stroke="currentColor"></path>
+    </pattern>
+    <pattern id="hatch-logic" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0 9 9M0 9 9 0" fill="none" stroke="currentColor"></path>
+    </pattern>
+    <pattern id="hatch-data" width="9" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 2.5H9" fill="none" stroke="currentColor"></path>
+    </pattern>
+    <pattern id="hatch-infrastructure" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="currentColor"></circle>
+      <circle cx="6" cy="6" r="1.1" fill="currentColor"></circle>
+    </pattern>
+  </defs>
+</svg>
+
+<style>
+  .defs {
+    position: absolute;
+  }
+</style>

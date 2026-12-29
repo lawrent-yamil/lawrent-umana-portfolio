@@ -1,0 +1,68 @@
+---
+/** Forecast error of the model against the simple average. Shorter is better. */
+import type { Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: { model: 'Model', average: 'Average of the last 4 weeks' },
+  es: { model: 'Modelo', average: 'Promedio de las últimas 4 semanas' },
+}[lang];
+
+const bars = [
+  { name: t.model, value: 12.8, kind: 'model' },
+  { name: t.average, value: 24.5, kind: 'average' },
+];
+---
+
+<dl class="num">
+  {
+    bars.map(({ name, value, kind }) => (
+      <div>
+        <dt>{name}</dt>
+        <dd>
+          <span class={kind} style={`width:${(value / 24.5) * 100}%`} />
+          <b>{value}%</b>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 38rem;
+  }
+
+  dt {
+    font-size: 0.9375rem;
+  }
+
+  dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  span {
+    height: 1.125rem;
+    border-radius: 0 4px 4px 0;
+    background: var(--accent);
+  }
+
+  .average {
+    background: var(--ink-soft);
+  }
+
+  b {
+    font-weight: 600;
+    font-size: var(--text-lg);
+  }
+</style>

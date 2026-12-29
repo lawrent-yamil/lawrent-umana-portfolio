@@ -1,0 +1,53 @@
+---
+/** Code copied as is from a repository, with a link to the exact lines. */
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  code: string;
+  codeLang: ComponentProps<typeof Code>['lang'];
+  path: string;
+  href: string;
+}
+
+const { code, codeLang, path, href } = Astro.props;
+---
+
+<figure>
+  <Code code={code} lang={codeLang} theme="css-variables" />
+  <figcaption><a href={href}>{path}</a></figcaption>
+</figure>
+
+<style>
+  figure {
+    --astro-code-foreground: var(--ink);
+    --astro-code-background: var(--paper-dim);
+    --astro-code-token-comment: var(--ink-soft);
+    --astro-code-token-keyword: var(--accent-ink);
+    --astro-code-token-string: var(--accent-ink);
+    --astro-code-token-string-expression: var(--accent-ink);
+    --astro-code-token-constant: var(--ink);
+    --astro-code-token-function: var(--ink);
+    --astro-code-token-parameter: var(--ink);
+    --astro-code-token-punctuation: var(--ink-soft);
+    --astro-code-token-link: var(--ink);
+    min-width: 0;
+  }
+
+  figure :global(pre) {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--line-strong);
+    font: 0.8125rem/1.65 var(--mono);
+    tab-size: 4;
+  }
+
+  figure :global(pre code) {
+    font: inherit;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+/** Says what the strip next to each entry means. */
+import { layerNames, layers, type Lang } from '../site';
+import Hatch from './Hatch.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const text = {
+  en: 'The strip beside each entry shows the layers I worked on:',
+  es: 'La franja junto a cada entrada muestra las capas en las que trabajé:',
+}[lang];
+---
+
+<div>
+  <p class="soft">{text}</p>
+  <ul>
+    {
+      layers.map((layer) => (
+        <li>
+          <i>
+            <Hatch layer={layer} />
+          </i>
+          {layerNames[lang][layer]}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  div {
+    margin-block: 1rem 2rem;
+    font-size: 0.9375rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  i {
+    position: relative;
+    width: 1.75rem;
+    height: 1.125rem;
+    border: 1px solid var(--ink);
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,270 @@
+---
+import dashboardDark from '../assets/inventory/dashboard-dark.png';
+import dashboardLight from '../assets/inventory/dashboard-light.png';
+import Core from '../components/Core.astro';
+import CoreLegend from '../components/CoreLegend.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ThemedShot from '../components/ThemedShot.astro';
+import Base from '../layouts/Base.astro';
+import { inventory, routes, type Lang, type Layer } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    title: 'Projects',
+    metaTitle: 'Projects, Lawrent Umaña Jimenes',
+    description:
+      'Inventory Demand Forecasting, with public code and a live demo, and the systems I built for companies in Costa Rica.',
+    lead: 'The first one is public: you can read its code and use it. The others were built for companies and their code is not public, so here is what each one does and what I used.',
+    inventory: {
+      date: 'November 2026',
+      kind: 'Personal project',
+      text: 'An inventory system that forecasts the next 8 weeks of sales of each product and says what to reorder, when and how much. It keeps a stock ledger that cannot go negative and measures its own forecast against a simple average.',
+      stack:
+        'Next.js, React, TypeScript, Tailwind CSS, Python, FastAPI, Scikit-Learn, PostgreSQL, Docker, GitHub Actions',
+      alt: 'Dashboard of the inventory system: stock value, units in stock, revenue of the last 30 days and a table of products to reorder.',
+      how: 'How it works',
+      demo: 'Open the demo',
+      code: 'Code on GitHub',
+    },
+    built: 'Built with',
+    company: 'Built for companies',
+    items: [
+      {
+        name: 'Four internal systems for management and inventory',
+        date: 'Sep 2025 – Feb 2026',
+        by: 'H5 Industrial S.A.',
+        text: 'Stock control, route management, task management by department, and sales and product analytics with regression models that look for patterns in sales and production data. I built the four from end to end in under 6 months.',
+        stack: 'Next.js, TypeScript, Python, FastAPI, Scikit-Learn, PostgreSQL',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Deployment pipelines for more than 15 MuleSoft applications',
+        date: 'Jan 2025 – Sep 2025',
+        by: 'Cap4 Lab S.A.',
+        text: 'CI/CD pipelines that deploy the integrations to Dev, QA and Production.',
+        stack: 'GitLab CI/CD, Azure DevOps, MuleSoft, Azure, Linux',
+        through: ['logic', 'infrastructure'],
+      },
+      {
+        name: 'Enterprise server management system',
+        date: 'Oct 2023 – Dec 2023',
+        by: 'Grupo Pasquí',
+        text: 'Built from end to end during my internship, for the systems architects and the infrastructure team.',
+        stack: 'Next.js, TypeScript, C# APIs, Oracle',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Internal social platform for the Ministry of Public Education',
+        date: 'Jul 2023 – Oct 2023',
+        by: 'Future Technologies CR',
+        text: 'A project we won and delivered at the company I co-founded. Approximately 1,000 people used it.',
+        stack: 'NestJS, Next.js, TypeScript, PostgreSQL, JWT authentication',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Data extraction pipeline',
+        date: 'Sep 2022',
+        by: 'CENECOOP',
+        text: 'It replaced a manual process. I also automated the periodic delivery of the reports by email.',
+        stack: 'Python, BeautifulSoup, Requests',
+        through: ['logic'],
+      },
+    ],
+    contact: 'Do you want details about any of them?',
+    contactLink: 'Write to me',
+  },
+  es: {
+    title: 'Proyectos',
+    metaTitle: 'Proyectos, Lawrent Umaña Jimenes',
+    description:
+      'Inventory Demand Forecasting, con código público y demo en línea, y los sistemas que construí para empresas en Costa Rica.',
+    lead: 'El primero es público: puedes leer su código y usarlo. Los demás se hicieron para empresas y su código no es público, así que aquí explico qué hace cada uno y qué usé.',
+    inventory: {
+      date: 'Noviembre 2026',
+      kind: 'Proyecto personal',
+      text: 'Un sistema de inventario que pronostica las próximas 8 semanas de ventas de cada producto y dice qué comprar, cuándo y cuánto. El inventario nunca queda en negativo, y el sistema mide su propio pronóstico contra un promedio simple.',
+      stack:
+        'Next.js, React, TypeScript, Tailwind CSS, Python, FastAPI, Scikit-Learn, PostgreSQL, Docker, GitHub Actions',
+      alt: 'Panel del sistema de inventario: valor del inventario, unidades, ingresos de los últimos 30 días y una tabla de productos por comprar.',
+      how: 'Cómo funciona',
+      demo: 'Abrir la demo',
+      code: 'Código en GitHub',
+    },
+    built: 'Hecho con',
+    company: 'Hechos para empresas',
+    items: [
+      {
+        name: 'Cuatro sistemas internos para gerencia e inventario',
+        date: 'Sep 2025 – Feb 2026',
+        by: 'H5 Industrial S.A.',
+        text: 'Control de stock, gestión de rutas, gestión de tareas por departamento, y análisis de ventas y productos con modelos de regresión que buscan patrones en datos de ventas y producción. Construí los cuatro de punta a punta en menos de 6 meses.',
+        stack: 'Next.js, TypeScript, Python, FastAPI, Scikit-Learn, PostgreSQL',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Pipelines de despliegue para más de 15 aplicaciones MuleSoft',
+        date: 'Ene 2025 – Sep 2025',
+        by: 'Cap4 Lab S.A.',
+        text: 'Pipelines de CI/CD que despliegan las integraciones en Dev, QA y Producción.',
+        stack: 'GitLab CI/CD, Azure DevOps, MuleSoft, Azure, Linux',
+        through: ['logic', 'infrastructure'],
+      },
+      {
+        name: 'Sistema de gestión de servidores empresariales',
+        date: 'Oct 2023 – Dic 2023',
+        by: 'Grupo Pasquí',
+        text: 'Lo desarrollé de punta a punta durante mi práctica, para los arquitectos de sistemas y el equipo de infraestructura.',
+        stack: 'Next.js, TypeScript, APIs en C#, Oracle',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Plataforma social interna del Ministerio de Educación Pública',
+        date: 'Jul 2023 – Oct 2023',
+        by: 'Future Technologies CR',
+        text: 'Un proyecto que ganamos y desarrollamos en la empresa que cofundé. La usaron aproximadamente 1,000 personas.',
+        stack: 'NestJS, Next.js, TypeScript, PostgreSQL, autenticación JWT',
+        through: ['interface', 'logic', 'data'],
+      },
+      {
+        name: 'Pipeline de extracción de datos',
+        date: 'Sep 2022',
+        by: 'CENECOOP',
+        text: 'Reemplazó un proceso manual. También automaticé el envío periódico de los reportes por correo.',
+        stack: 'Python, BeautifulSoup, Requests',
+        through: ['logic'],
+      },
+    ],
+    contact: '¿Quieres más detalles de alguno?',
+    contactLink: 'Escríbeme',
+  },
+}[lang];
+---
+
+<Base lang={lang} page="projects" title={t.metaTitle} description={t.description}>
+  <PageHeader title={t.title}>
+    <p>{t.lead}</p>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap public">
+      <a class="shot" href={routes.inventory[lang]} tabindex="-1" aria-hidden="true">
+        <ThemedShot
+          light={dashboardLight}
+          dark={dashboardDark}
+          alt={t.inventory.alt}
+          sizes="(min-width: 60rem) 40rem, calc(100vw - 2.5rem)"
+        />
+      </a>
+      <div class="about">
+        <p class="date">{t.inventory.date}</p>
+        <h2><a href={routes.inventory[lang]}>Inventory Demand Forecasting</a></h2>
+        <p class="by">{t.inventory.kind}</p>
+        <p class="soft">{t.inventory.text}</p>
+        <p class="stack soft"><strong>{t.built}</strong> {t.inventory.stack}</p>
+        <div class="buttons">
+          <a class="button main" href={routes.inventory[lang]}>{t.inventory.how}</a>
+          <a class="button" href={inventory.demo}>{t.inventory.demo}</a>
+          <a class="button" href={inventory.repo}>{t.inventory.code}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.company}</h2>
+      <CoreLegend lang={lang} />
+      <ol class="entries">
+        {
+          t.items.map(({ name, date, by, text, stack, through }) => (
+            <li>
+              <p class="date">{date}</p>
+              <div class="entry">
+                <h3>{name}</h3>
+                <p class="by">{by}</p>
+                <p class="soft">{text}</p>
+                <p class="stack soft">
+                  <strong>{t.built}</strong> {stack}
+                </p>
+              </div>
+              <Core lang={lang} through={through as Layer[]} />
+            </li>
+          ))
+        }
+      </ol>
+      <p class="end">{t.contact} <a href={routes.contact[lang]}>{t.contactLink}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h2 {
+    font-size: var(--title-md);
+  }
+
+  .by {
+    font-weight: 500;
+  }
+
+  .stack {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .stack strong {
+    margin-right: 0.35rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .public {
+    display: grid;
+    gap: 1.75rem clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .public h2 {
+    margin-block: 0.25rem 0.35rem;
+  }
+
+  .public h2 a {
+    text-decoration: none;
+  }
+
+  .public h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  .public .soft {
+    margin-top: 0.9rem;
+  }
+
+  .public .buttons {
+    margin-top: 1.5rem;
+  }
+
+  .shot {
+    display: block;
+  }
+
+  .entry .by + .soft {
+    margin-top: 0.6rem;
+  }
+
+  .end {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 60rem) {
+    .public {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+</style>

@@ -1,0 +1,403 @@
+---
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import HatchDefs from '../components/HatchDefs.astro';
+import Header from '../components/Header.astro';
+import { profile, routes, site, type Lang, type Page } from '../site';
+
+interface Props {
+  lang: Lang;
+  /** Page in the route map. The 404 page has none. */
+  page?: Page;
+  title: string;
+  description: string;
+  image?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { lang, page, title, description, image, jsonLd } = Astro.props;
+const url = page && site + routes[page][lang];
+const ogImage = site + (image ?? `/og/home-${lang}.png`);
+const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <slot name="head" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#eef0e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16180f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {
+      page ? (
+        <>
+          <link rel="canonical" href={url} />
+          <link rel="alternate" hreflang="en" href={site + routes[page].en} />
+          <link rel="alternate" hreflang="es" href={site + routes[page].es} />
+          <link rel="alternate" hreflang="x-default" href={site + routes[page].en} />
+          <meta property="og:url" content={url} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-plex-sans" preload />
+    <Font cssVariable="--font-plex-mono" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">{skip}</a>
+    <HatchDefs />
+    <Header lang={lang} page={page} />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+
+    --paper: #eef0e8;
+    --paper-dim: #e6e9de;
+    --ink: #15181a;
+    --ink-soft: #5b6058;
+    --accent: #93641a;
+    --accent-ink: #6b4a14;
+    --accent-wash: rgb(147 100 26 / 0.14);
+    --line: #cbcfc0;
+    --line-strong: #b7bca9;
+
+    --display: var(--font-fraunces);
+    --body: var(--font-plex-sans);
+    --mono: var(--font-plex-mono);
+
+    --text-sm: 0.875rem;
+    --text-md: 1.0625rem;
+    --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+    --title-sm: 1.375rem;
+    --title-md: clamp(1.75rem, 1.35rem + 1.8vw, 2.625rem);
+    --title-lg: clamp(2.5rem, 1.5rem + 4.6vw, 4.75rem);
+
+    --wrap: 70rem;
+    --gutter: clamp(1.25rem, 4vw, 2rem);
+    --section: clamp(4rem, 2.5rem + 6vw, 7rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16180f;
+      --paper-dim: #1c1e14;
+      --ink: #f5f6ef;
+      --ink-soft: #bbc0af;
+      --accent: #e3b15c;
+      --accent-ink: #eac27c;
+      --accent-wash: rgb(227 177 92 / 0.16);
+      --line: #383b2c;
+      --line-strong: #494d39;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: var(--text-md);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--title-lg);
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  }
+
+  h3 {
+    font-size: var(--title-sm);
+    line-height: 1.25;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--wrap) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-block: var(--section);
+  }
+
+  .section + .section {
+    padding-top: 0;
+  }
+
+  /* Heading in the margin, content beside it. */
+  .rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  }
+
+  @media (min-width: 56rem) {
+    .rail {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    }
+  }
+
+  /* Dated entries: date in the margin, text on the same line as the rail, layers at the end. */
+  .entries {
+    border-top: 1px solid var(--ink);
+  }
+
+  .entries > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 1.25rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--line-strong);
+    break-inside: avoid;
+  }
+
+  .entries .entry {
+    grid-column: 1;
+    max-width: 42rem;
+  }
+
+  .entries .core {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .date {
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--accent-ink);
+  }
+
+  @media (min-width: 56rem) {
+    .entries > li {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+      padding-block: 2.25rem;
+    }
+
+    .entries .date {
+      padding-top: 0.3rem;
+    }
+
+    .entries .entry {
+      grid-column: 2;
+    }
+
+    .entries .core {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  .prose {
+    max-width: 42rem;
+  }
+
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+
+  .soft {
+    color: var(--ink-soft);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    padding: 0.6rem 1.35rem;
+    border: 1px solid var(--ink);
+    font: 500 0.9375rem/1.3 var(--body);
+    text-align: center;
+    text-decoration: none;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .button:hover,
+  .button.main {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .button.main:hover {
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 30rem) {
+    .buttons {
+      display: grid;
+    }
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip {
+    position: absolute;
+    left: var(--gutter);
+    top: 0;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-110%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.18s;
+    }
+  }
+
+  @media print {
+    :root {
+      --paper: #fff;
+      --ink: #000;
+      --ink-soft: #333;
+      --accent: #333;
+      --accent-ink: #000;
+      --line: #bbb;
+      --line-strong: #999;
+      --section: 1.25rem;
+    }
+
+    body {
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+
+    .entries > li {
+      padding-block: 0.6rem;
+    }
+
+    .buttons,
+    .skip {
+      display: none;
+    }
+  }
+</style>

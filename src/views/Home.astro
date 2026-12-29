@@ -1,0 +1,354 @@
+---
+import Azure from '../assets/logos/azure.svg';
+import AzureDevOps from '../assets/logos/azure-devops.svg';
+import AstroLogo from '../assets/logos/astro.svg';
+import Css from '../assets/logos/css3.svg';
+import Docker from '../assets/logos/docker.svg';
+import FastApi from '../assets/logos/fastapi.svg';
+import Git from '../assets/logos/git.svg';
+import GitLab from '../assets/logos/gitlab.svg';
+import Html from '../assets/logos/html5.svg';
+import Linux from '../assets/logos/linux.svg';
+import MongoDb from '../assets/logos/mongodb.svg';
+import MuleSoft from '../assets/logos/mulesoft.svg';
+import NestJs from '../assets/logos/nestjs.svg';
+import NextJs from '../assets/logos/nextjs.svg';
+import NodeJs from '../assets/logos/nodejs.svg';
+import Oracle from '../assets/logos/oracle.svg';
+import PostgreSql from '../assets/logos/postgresql.svg';
+import Python from '../assets/logos/python.svg';
+import ReactLogo from '../assets/logos/react.svg';
+import ScikitLearn from '../assets/logos/scikit-learn.svg';
+import SqlServer from '../assets/logos/sql-server.svg';
+import Tailwind from '../assets/logos/tailwind-css.svg';
+import TypeScript from '../assets/logos/typescript.svg';
+import ContactList from '../components/ContactList.astro';
+import CoreLegend from '../components/CoreLegend.astro';
+import CvButtons from '../components/CvButtons.astro';
+import Experience from '../components/Experience.astro';
+import Facts from '../components/Facts.astro';
+import ForecastChart from '../components/ForecastChart.astro';
+import Frame from '../components/Frame.astro';
+import Strata from '../components/Strata.astro';
+import Base from '../layouts/Base.astro';
+import { inventory, profile, routes, site, type Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    title: 'Lawrent Umaña Jimenes, Full Stack Developer',
+    description:
+      'Full Stack Developer in Costa Rica with 4 years of experience. React, Next.js, NestJS, Python, PostgreSQL and MuleSoft. Projects, experience and CV.',
+    available: 'Available for remote work',
+    intro:
+      'I build systems end to end: interface, logic, data, and the infrastructure underneath. Currently focused on AI assisted full stack development and systems integration.',
+    projects: 'View projects',
+    facts: [
+      { label: 'Role', value: 'Full Stack Developer' },
+      { label: 'Based in', value: 'San José, Costa Rica' },
+      { label: 'Experience', value: '4 years' },
+      { label: 'Languages', value: 'Spanish, English (B2)' },
+    ],
+    stack: 'The stack, top to bottom.',
+    notes: {
+      interface: 'What the user touches',
+      logic: 'APIs and integration',
+      data: 'Databases',
+      infrastructure: 'Cloud, CI/CD and OS',
+    },
+    featured: 'Inventory Demand Forecasting',
+    featuredText:
+      'An inventory system that forecasts the next 8 weeks of sales of each product and turns them into reorder advice. On 12 weeks the model had not seen, its error was 12.8%, against 24.5% for a simple average.',
+    chart: 'Weekly sales of one product in the demo, Interior Paint White 1 gal.',
+    how: 'How it works',
+    demo: 'Open the demo',
+    code: 'Code on GitHub',
+    more: 'All projects',
+    experience: "Where I’ve built things.",
+    fullCv: 'Every job in detail, in the CV',
+    contact: "Let’s build something.",
+    contactText:
+      "Open to remote Full Stack, Backend, Frontend, and Integration Engineering roles. If something you’re building could use another set of hands, I’d like to hear about it.",
+  },
+  es: {
+    title: 'Lawrent Umaña Jimenes, Desarrollador Full Stack',
+    description:
+      'Desarrollador Full Stack en Costa Rica con 4 años de experiencia. React, Next.js, NestJS, Python, PostgreSQL y MuleSoft. Proyectos, experiencia y CV.',
+    available: 'Disponible para trabajo remoto',
+    intro:
+      'Construyo sistemas de punta a punta: interfaz, lógica, datos y la infraestructura debajo. Actualmente enfocado en desarrollo full stack asistido por IA e integración de sistemas.',
+    projects: 'Ver proyectos',
+    facts: [
+      { label: 'Rol', value: 'Desarrollador Full Stack' },
+      { label: 'Ubicación', value: 'San José, Costa Rica' },
+      { label: 'Experiencia', value: '4 años' },
+      { label: 'Idiomas', value: 'Español, inglés (B2)' },
+    ],
+    stack: 'El stack, de arriba a abajo.',
+    notes: {
+      interface: 'Lo que toca el usuario',
+      logic: 'APIs e integración',
+      data: 'Bases de datos',
+      infrastructure: 'Cloud, CI/CD y SO',
+    },
+    featured: 'Inventory Demand Forecasting',
+    featuredText:
+      'Un sistema de inventario que pronostica las próximas 8 semanas de ventas de cada producto y las convierte en recomendaciones de compra. En 12 semanas que el modelo no había visto, su error fue de 12.8%, contra 24.5% de un promedio simple.',
+    chart: 'Ventas semanales de un producto de la demo, Interior Paint White 1 gal.',
+    how: 'Cómo funciona',
+    demo: 'Abrir la demo',
+    code: 'Código en GitHub',
+    more: 'Todos los proyectos',
+    experience: 'Dónde he construido cosas.',
+    fullCv: 'Cada puesto en detalle, en el CV',
+    contact: 'Construyamos algo.',
+    contactText:
+      'Disponible para roles remotos de Full Stack, Backend, Frontend e Integración. Si algo que estás construyendo necesita otro par de manos, me encantaría escucharte.',
+  },
+}[lang];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: { en: 'Full Stack Developer', es: 'Desarrollador Full Stack' }[lang],
+  url: site + routes.home[lang],
+  sameAs: [profile.linkedin, profile.github],
+  address: { '@type': 'PostalAddress', addressLocality: 'San José', addressCountry: 'CR' },
+  knowsLanguage: ['es', 'en'],
+};
+---
+
+<Base lang={lang} page="home" title={t.title} description={t.description} jsonLd={jsonLd}>
+  <Fragment slot="head">
+    {
+      /* A visitor who arrives from outside gets the language they chose before or their browser's. */
+      lang === 'en' && (
+        <script is:inline>
+          try {
+            const inside = document.referrer.startsWith(location.origin);
+            const lang = localStorage.getItem('lang') ?? navigator.language.slice(0, 2);
+            if (!inside && lang === 'es') location.replace('/es/' + location.hash);
+          } catch {}
+        </script>
+      )
+    }
+  </Fragment>
+
+  <section id="hero" class="wrap">
+    <Frame>
+      <div class="hero">
+        <p class="available">{t.available}</p>
+        <h1>Lawrent<br />Umaña Jimenes</h1>
+        <p class="intro">{t.intro}</p>
+        <div class="buttons">
+          <a class="button main" href={routes.projects[lang]}>{t.projects}</a>
+          <CvButtons lang={lang} />
+        </div>
+      </div>
+      <Facts items={t.facts} />
+      <div id="stack">
+        <h2>{t.stack}</h2>
+        <Strata
+          lang={lang}
+          rows={[
+            {
+              layer: 'interface',
+              note: t.notes.interface,
+              tech: [
+                { name: 'TypeScript', logo: TypeScript },
+                { name: 'Next.js', logo: NextJs },
+                { name: 'React', logo: ReactLogo },
+                { name: 'Astro', logo: AstroLogo },
+                { name: 'Tailwind CSS', logo: Tailwind },
+                { name: 'HTML5', logo: Html },
+                { name: 'CSS3', logo: Css },
+              ],
+            },
+            {
+              layer: 'logic',
+              note: t.notes.logic,
+              tech: [
+                { name: 'Node.js', logo: NodeJs },
+                { name: 'NestJS', logo: NestJs },
+                { name: 'Python', logo: Python },
+                { name: 'FastAPI', logo: FastApi },
+                { name: 'Scikit-Learn', logo: ScikitLearn },
+                { name: 'MuleSoft', logo: MuleSoft },
+              ],
+            },
+            {
+              layer: 'data',
+              note: t.notes.data,
+              tech: [
+                { name: 'PostgreSQL', logo: PostgreSql },
+                { name: 'MongoDB', logo: MongoDb },
+                { name: 'SQL Server', logo: SqlServer },
+                { name: 'Oracle', logo: Oracle },
+              ],
+            },
+            {
+              layer: 'infrastructure',
+              note: t.notes.infrastructure,
+              tech: [
+                { name: 'Azure', logo: Azure },
+                { name: 'Docker', logo: Docker },
+                { name: 'GitLab CI/CD', logo: GitLab },
+                { name: 'Git', logo: Git },
+                { name: 'Linux', logo: Linux },
+                { name: 'Azure DevOps', logo: AzureDevOps },
+              ],
+            },
+          ]}
+        />
+      </div>
+    </Frame>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="wrap featured">
+      <div>
+        <h2><a href={routes.inventory[lang]}>{t.featured}</a></h2>
+        <p class="soft">{t.featuredText}</p>
+        <div class="buttons">
+          <a class="button main" href={routes.inventory[lang]}>{t.how}</a>
+          <a class="button" href={inventory.demo}>{t.demo}</a>
+          <a class="button" href={inventory.repo}>{t.code}</a>
+        </div>
+        <p class="more"><a href={routes.projects[lang]}>{t.more}</a></p>
+      </div>
+      <figure>
+        <figcaption>{t.chart}</figcaption>
+        <ForecastChart lang={lang} />
+      </figure>
+    </div>
+  </section>
+
+  <section id="experience" class="section">
+    <div class="wrap">
+      <h2>{t.experience}</h2>
+      <CoreLegend lang={lang} />
+      <Experience lang={lang} />
+      <p class="more"><a href={routes.cv[lang]}>{t.fullCv}</a></p>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="wrap contact">
+      <div>
+        <h2>{t.contact}</h2>
+        <p class="soft">{t.contactText}</p>
+      </div>
+      <ContactList lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(2.75rem, 1.4rem + 6vw, 6rem);
+  }
+
+  h2 {
+    font-size: var(--title-md);
+  }
+
+  #hero {
+    padding-top: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .hero {
+    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  }
+
+  .available {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    color: var(--accent-ink);
+  }
+
+  .available::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .intro {
+    max-width: 38rem;
+    margin-block: 1.5rem 2rem;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  #stack {
+    border-top: 1px solid var(--ink);
+  }
+
+  #stack h2 {
+    padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 5vw, 4rem) clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .featured,
+  .contact {
+    display: grid;
+    gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .featured > * {
+    min-width: 0;
+  }
+
+  .featured h2 a {
+    text-decoration: none;
+  }
+
+  .featured h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  .featured .soft,
+  .contact .soft {
+    max-width: 36rem;
+    margin-block: 1.1rem 1.75rem;
+  }
+
+  .contact .soft {
+    margin-bottom: 0;
+  }
+
+  .more {
+    margin-top: 1.5rem;
+  }
+
+  figcaption {
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  @media (min-width: 60rem) {
+    .featured {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .featured .buttons {
+      display: grid;
+      justify-content: start;
+    }
+
+    .contact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

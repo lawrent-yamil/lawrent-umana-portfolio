@@ -1,0 +1,197 @@
+---
+import CvButtons from '../components/CvButtons.astro';
+import PageHeader from '../components/PageHeader.astro';
+import cv from '../data/cv.json';
+import Base from '../layouts/Base.astro';
+import { profile, routes, site, type Lang } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  en: {
+    title: 'About me',
+    metaTitle: 'About Lawrent Umaña Jimenes, Full Stack Developer',
+    description:
+      'Full Stack Developer in San José, Costa Rica. How I started, where I have worked, how I work and what I am looking for.',
+    lead: 'I am a full stack developer based in San José, Costa Rica, with 4 years of experience building software for companies and clients. I care about building useful software that is well structured and easy to maintain.',
+    path: 'How I got here',
+    story: [
+      'I studied web development at the Colegio Técnico Profesional de Aserrí from 2021 to 2023. In February 2022, while I was still studying, I co-founded Future Technologies CR with two partners. We built custom software for small and medium businesses in food, security, inventory and finance, and I defined the technical architecture.',
+      "One of those projects was the internal social platform for Costa Rica’s Ministry of Public Education, used by approximately 1,000 people.",
+      'I also worked inside other companies. At CENECOOP I was an intern in 2022, and a Python pipeline I wrote replaced a manual process. I joined Grupo Pasquí as an intern in 2023, built a server management system for the infrastructure team, and stayed in application support until September 2024.',
+      'At Cap4 Lab I moved to integration. I was the first responder for incidents on MuleSoft integrations and created the pipelines that deploy more than 15 applications. Then, at H5 Industrial, I built four internal systems from end to end in under 6 months, one of them with regression models for sales and production data.',
+    ],
+    project: 'In November 2026 I published',
+    projectAfter:
+      ', an inventory system that forecasts demand. Its code is public and there is a demo to try.',
+    work: 'How I work',
+    ways: [
+      {
+        name: 'I look for the cause',
+        text: 'At Cap4 Lab I investigated where each alert came from. I adjusted the thresholds of the false alarms and fixed the cause of the real ones.',
+      },
+      {
+        name: 'I measure results',
+        text: 'The model in my public project is tested on 12 weeks it has not seen and compared with a simple average. Both numbers are on its page.',
+      },
+      {
+        name: 'I automate what repeats',
+        text: 'Data extraction and email reports at CENECOOP, deployments at Cap4 Lab, and tests with Jest and PyTest at Future Technologies CR.',
+      },
+      {
+        name: 'I work with AI assistance',
+        text: 'At H5 Industrial, an AI-assisted workflow let me deliver four full stack systems in under 6 months.',
+      },
+    ],
+    looking: 'What I am looking for',
+    lookingText: 'Remote Full Stack, Backend, Frontend and Integration Engineering roles.',
+    contact: 'Get in touch',
+    education: 'Education and languages',
+  },
+  es: {
+    title: 'Sobre mí',
+    metaTitle: 'Sobre Lawrent Umaña Jimenes, Desarrollador Full Stack',
+    description:
+      'Desarrollador Full Stack en San José, Costa Rica. Cómo empecé, dónde he trabajado, cómo trabajo y qué busco.',
+    lead: 'Soy desarrollador full stack y vivo en San José, Costa Rica. Tengo 4 años de experiencia construyendo software para empresas y clientes. Me interesa crear software útil, bien estructurado y fácil de mantener.',
+    path: 'Cómo llegué aquí',
+    story: [
+      'Estudié desarrollo web en el Colegio Técnico Profesional de Aserrí de 2021 a 2023. En febrero de 2022, mientras todavía estudiaba, cofundé Future Technologies CR con dos socios. Hicimos software a la medida para pymes de alimentos, seguridad, inventarios y finanzas, y yo definí la arquitectura técnica.',
+      'Uno de esos proyectos fue la plataforma social interna del Ministerio de Educación Pública de Costa Rica, que usaron aproximadamente 1,000 personas.',
+      'También trabajé dentro de otras empresas. En CENECOOP fui pasante en 2022, y un pipeline en Python que escribí reemplazó un proceso manual. Entré a Grupo Pasquí como practicante en 2023, desarrollé un sistema de gestión de servidores para el equipo de infraestructura y seguí en soporte de aplicaciones hasta septiembre de 2024.',
+      'En Cap4 Lab pasé a integración. Fui el primer respondedor de los incidentes en integraciones MuleSoft y creé los pipelines que despliegan más de 15 aplicaciones. Después, en H5 Industrial, construí cuatro sistemas internos de punta a punta en menos de 6 meses, uno de ellos con modelos de regresión para datos de ventas y producción.',
+    ],
+    project: 'En noviembre de 2026 publiqué',
+    projectAfter:
+      ', un sistema de inventario que pronostica la demanda. Su código es público y hay una demo para probarlo.',
+    work: 'Cómo trabajo',
+    ways: [
+      {
+        name: 'Busco la causa',
+        text: 'En Cap4 Lab investigué de dónde venía cada alerta. Ajusté los umbrales de las falsas alarmas y corregí la causa de las reales.',
+      },
+      {
+        name: 'Mido los resultados',
+        text: 'El modelo de mi proyecto público se prueba en 12 semanas que no ha visto y se compara con un promedio simple. Los dos números están en su página.',
+      },
+      {
+        name: 'Automatizo lo que se repite',
+        text: 'Extracción de datos y reportes por correo en CENECOOP, despliegues en Cap4 Lab, y pruebas con Jest y PyTest en Future Technologies CR.',
+      },
+      {
+        name: 'Trabajo con asistencia de IA',
+        text: 'En H5 Industrial, un flujo de desarrollo asistido por IA me permitió entregar cuatro sistemas full stack en menos de 6 meses.',
+      },
+    ],
+    looking: 'Qué busco',
+    lookingText: 'Roles remotos de Full Stack, Backend, Frontend e Integración.',
+    contact: 'Contáctame',
+    education: 'Educación e idiomas',
+  },
+}[lang];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: site + routes.about[lang],
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: { en: 'Full Stack Developer', es: 'Desarrollador Full Stack' }[lang],
+    url: site,
+    sameAs: [profile.linkedin, profile.github],
+  },
+};
+---
+
+<Base lang={lang} page="about" title={t.metaTitle} description={t.description} jsonLd={jsonLd}>
+  <PageHeader title={t.title}>
+    <p>{t.lead}</p>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.path}</h2>
+      <div class="prose">
+        {t.story.map((paragraph) => <p>{paragraph}</p>)}
+        <p>
+          {t.project}
+          <a href={routes.inventory[lang]}>Inventory Demand Forecasting</a>{t.projectAfter}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.work}</h2>
+      <ul class="ways">
+        {
+          t.ways.map(({ name, text }) => (
+            <li>
+              <h3>{name}</h3>
+              <p class="soft">{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.education}</h2>
+      <div class="prose">
+        <p>
+          <strong>{cv.education.school}</strong><br />
+          {cv.education.degree[lang]}, <span class="num">{cv.education.date}</span>
+        </p>
+        <p>{cv.languages[lang]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rail">
+      <h2>{t.looking}</h2>
+      <div>
+        <p class="looking">{t.lookingText}</p>
+        <div class="buttons">
+          <a class="button main" href={routes.contact[lang]}>{t.contact}</a>
+          <CvButtons lang={lang} />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  strong {
+    font-weight: 600;
+  }
+
+  .ways {
+    display: grid;
+    gap: 2rem clamp(2rem, 4vw, 3rem);
+  }
+
+  .ways p {
+    margin-top: 0.4rem;
+  }
+
+  .looking {
+    margin-bottom: 1.25rem;
+    font-size: var(--text-lg);
+  }
+
+  @media (min-width: 40rem) {
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
