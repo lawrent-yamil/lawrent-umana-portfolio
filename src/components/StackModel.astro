@@ -202,7 +202,10 @@ const last = layers.length - 1;
   /* The slabs fly behind the words of the frame, so they never cover them. */
   .stack-canvas {
     position: absolute;
+    inset: 0;
     z-index: -1;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
   }
 
