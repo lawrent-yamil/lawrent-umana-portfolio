@@ -30,7 +30,7 @@ const items = [
         <dd>
           <a href={href}>{value}</a>
           {copy && (
-            <button type="button" aria-live="polite" data-copy={value}>
+            <button class="screen-only" type="button" aria-live="polite" data-copy={value}>
               <span>{t.copy}</span>
               <span hidden>{t.copied}</span>
             </button>
