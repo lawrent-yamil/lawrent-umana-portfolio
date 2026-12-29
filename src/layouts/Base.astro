@@ -19,6 +19,22 @@ const { lang, page, title, description, image, jsonLd } = Astro.props;
 const url = page && site + routes[page][lang];
 const ogImage = site + (image ?? `/og/home-${lang}.png`);
 const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
+
+/**
+ * The browser gets the next page ready while the visitor is still pointing at its link, so it opens
+ * at once. The ones that do not know these rules skip them.
+ */
+const where = {
+  and: [
+    { href_matches: '/*' },
+    { not: { href_matches: '/*.pdf' } },
+    { not: { selector_matches: '[href^="#"], [aria-current="page"]' } },
+  ],
+};
+const ahead = {
+  prefetch: [{ where, eagerness: 'eager' }],
+  prerender: [{ where, eagerness: 'moderate' }],
+};
 ---
 
 <!doctype html>
@@ -59,6 +75,20 @@ const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
     <Font cssVariable="--font-plex-sans" preload />
     <Font cssVariable="--font-plex-mono" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline type="speculationrules" set:html={JSON.stringify(ahead)} />
+    <script is:inline>
+      // On a first visit, what is far below waits until the text shows and is then laid out part by
+      // part. A reload or a link to a section needs the exact place, so there nothing waits.
+      if (performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !location.hash) {
+        document.documentElement.dataset.first = '';
+        addEventListener('load', async () => {
+          for (const section of document.querySelectorAll('.section')) {
+            await new Promise((next) => (window.requestIdleCallback ?? setTimeout)(next));
+            section.style.contentVisibility = 'visible';
+          }
+        });
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#content">{skip}</a>
@@ -218,6 +248,13 @@ const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
     padding-top: 0;
   }
 
+  @media screen {
+    [data-first] .section:nth-of-type(n + 3) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 48rem;
+    }
+  }
+
   /* Heading in the margin, content beside it. */
   .rail {
     display: grid;
@@ -361,17 +398,6 @@ const skip = { en: 'Skip to content', es: 'Saltar al contenido' }[lang];
 
   .skip:focus {
     transform: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation-duration: 0.18s;
-    }
   }
 
   @media print {

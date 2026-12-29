@@ -20,30 +20,29 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import type { Point } from '../model/axonometry';
 
-/** The colours of the page, shared by every material. Read again when the theme changes. */
+/** The colours of the page, shared by every material. */
 export class Palette {
   readonly paper = { value: new Color() };
   readonly ink = { value: new Color() };
   readonly soft = { value: new Color() };
   readonly accent = { value: new Color() };
 
-  constructor() {
-    this.refresh();
-  }
-
-  refresh(): void {
-    const page = getComputedStyle(document.documentElement);
-    const read = (target: IUniform<Color>, name: string) =>
-      target.value.setStyle(page.getPropertyValue(name).trim(), LinearSRGBColorSpace);
-    read(this.paper, '--paper');
-    read(this.ink, '--ink');
-    read(this.soft, '--ink-soft');
-    read(this.accent, '--accent');
+  set(colors: Record<'paper' | 'ink' | 'soft' | 'accent', string>): void {
+    for (const name of ['paper', 'ink', 'soft', 'accent'] as const) {
+      this[name].value.setStyle(colors[name], LinearSRGBColorSpace);
+    }
   }
 
   get uniforms() {
     return { paper: this.paper, ink: this.ink, accent: this.accent };
   }
+}
+
+/** The size of a canvas in CSS pixels, and how many pixels of the screen each one takes. */
+export interface Size {
+  width: number;
+  height: number;
+  density: number;
 }
 
 /** What both live models are: a scene in the colours of the page, measured in its CSS pixels. */
@@ -54,27 +53,28 @@ export abstract class Drawing {
   protected readonly camera = new OrthographicCamera(0, 1, 0, -1, -3000, 3000);
   private readonly renderer: WebGLRenderer;
 
-  /** Many thin lines look better with at least two pixels of `density` for each one of CSS. */
+  /** Many thin lines look better with two pixels of the screen, at the `least`, for each of CSS. */
   constructor(
     context: WebGL2RenderingContext,
-    private readonly density = 1,
+    private readonly least = 1,
   ) {
-    const canvas = context.canvas as HTMLCanvasElement;
+    const { canvas } = context;
     this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
     // The colours are the ones of the style sheet, and they are mixed as the browser mixes them.
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
   }
 
-  resize(width: number, height: number): void {
-    this.renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, this.density), 2));
+  /** The colours of the page. Asked for at the start and when the theme changes. */
+  paint(colors: Parameters<Palette['set']>[0]): void {
+    this.palette.set(colors);
+  }
+
+  protected resize({ width, height, density }: Size): void {
+    this.renderer.setPixelRatio(Math.min(Math.max(density, this.least), 2));
     this.renderer.setSize(width, height, false);
     this.camera.right = width;
     this.camera.bottom = -height;
     this.camera.updateProjectionMatrix();
-  }
-
-  refreshColors(): void {
-    this.palette.refresh();
   }
 
   protected draw(): void {

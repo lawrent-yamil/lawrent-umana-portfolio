@@ -2,8 +2,8 @@
  * Two years of weekly sales as a landscape: one ridge per product, one step per week. Units are
  * pixels at scale 1 and the origin is the middle of the ground.
  */
-import demand from '../data/demand.json';
 import type { Point } from './axonometry';
+import { categories, products, sold, units, weekOf, weeks } from './demand';
 
 export const view = { azimuth: (-36 * Math.PI) / 180, elevation: (36 * Math.PI) / 180 } as const;
 
@@ -13,29 +13,6 @@ export const sheet = { x: -280, y: -200, width: 560, height: 372 } as const;
 /** Room for the ridges, and the slab they stand on. */
 export const ground = { width: 430, depth: 290, height: 66 } as const;
 export const plate = { width: 454, depth: 314, height: 18 } as const;
-
-export const categories = ['tools', 'electrical', 'paint', 'garden', 'plumbing'] as const;
-export type Category = (typeof categories)[number];
-
-export interface Product {
-  name: string;
-  category: Category;
-  /** Units sold each week, and the units the model expects for the weeks that follow. */
-  sold: number[];
-  next: number[];
-  /** Error on the 12 test weeks, as a percentage of the units sold: model and simple average. */
-  model: number;
-  average: number;
-}
-
-export const products = demand.products as Product[];
-const firstWeek = Date.parse(demand.start);
-export const sold = products[0]!.sold.length;
-export const weeks = sold + products[0]!.next.length;
-
-/** Units of a product in a week, sold or expected. */
-export const units = ({ sold: past, next }: Product, week: number) =>
-  week < past.length ? past[week]! : next[week - past.length]!;
 
 /** Average of a week and the three before it: the shape of the season without the noise. */
 const calm = products.map((product) =>
@@ -52,11 +29,6 @@ export const relief = calm.map((series) => {
   const peak = Math.max(...series);
   return series.map((value) => value / peak);
 });
-
-const days = 24 * 60 * 60 * 1000;
-export const dateOf = (week: number) => new Date(firstWeek + week * 7 * days);
-/** Weeks from the first one to a date, with decimals. */
-export const weekOf = (date: number) => (date - firstWeek) / (7 * days);
 
 export const across = (week: number) => (week / (weeks - 1) - 0.5) * ground.width;
 

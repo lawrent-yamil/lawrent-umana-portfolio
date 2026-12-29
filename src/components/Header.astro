@@ -30,7 +30,7 @@ const languages = [
 ---
 
 <header class="wrap">
-  <a class="brand" href={routes.home[lang]}>
+  <a class="brand" href={routes.home[lang]} aria-current={page === 'home' ? 'page' : undefined}>
     <span class="mark" aria-hidden="true">LU</span>
     Lawrent Umaña
   </a>
@@ -60,7 +60,7 @@ const languages = [
             href={routes[page ?? 'home'][code]}
             lang={code}
             hreflang={code}
-            aria-current={page && code === lang ? 'true' : undefined}
+            aria-current={page && code === lang ? 'page' : undefined}
             data-lang={code}
           >
             {code.toUpperCase()}
@@ -107,7 +107,7 @@ const languages = [
     justify-self: start;
     gap: 0.625rem;
     min-height: 2.75rem;
-    font: 600 1.1875rem/1 var(--display);
+    font: 500 1.1875rem/1 var(--display);
     letter-spacing: -0.01em;
   }
 

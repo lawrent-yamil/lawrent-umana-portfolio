@@ -1,57 +1,42 @@
-/** What the live drawings share: when to start, when to draw a frame and how to ease a number. */
+/** What the live drawings share on the page: the visitor's settings and the worker that draws. */
+import { callsTo, type Call, type Calls } from './calls';
+import type { Palette } from './ink';
+import type { Commission, News, Progress, Scenes } from './painter';
+
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 export const dark = matchMedia('(prefers-color-scheme: dark)');
 
-/** Runs `start` once, when the element is close to the view and the browser has nothing else to do. */
-export function whenNear(element: Element, start: () => void): void {
-  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  const near = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return;
-      near.disconnect();
-      if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
-      else setTimeout(start, 200);
-    },
-    { rootMargin: '50% 0px' },
-  );
-  near.observe(element);
+/** The colours of the page. The worker cannot read them. */
+export function colors(): Parameters<Palette['set']>[0] {
+  const page = getComputedStyle(document.documentElement);
+  const read = (name: string) => page.getPropertyValue(name).trim();
+  return {
+    paper: read('--paper'),
+    ink: read('--ink'),
+    soft: read('--ink-soft'),
+    accent: read('--accent'),
+  };
 }
 
 /**
- * What a live drawing paints on, or null when the device cannot do it smoothly. Asked before
- * Three.js is downloaded, because without it there is nothing to download.
+ * Leaves a canvas in the hands of a worker that draws the scene on it. What comes back has the
+ * methods of the scene; what the scene has to say arrives at `news`. Returns null where a worker
+ * cannot draw: the still drawing stays.
  */
-export const paintOn = (canvas: HTMLCanvasElement) =>
-  canvas.getContext('webgl2', {
-    alpha: true,
-    antialias: true,
-    failIfMajorPerformanceCaveat: true,
+export function perform<Name extends keyof Scenes>(
+  scene: Name,
+  element: HTMLCanvasElement,
+  news: Calls<News<Scenes[Name]>> & Progress,
+): Calls<Scenes[Name]> | null {
+  if (!element.transferControlToOffscreen) return null;
+  const worker = new Worker(new URL('./painter.ts', import.meta.url), { type: 'module' });
+  const listeners = news as unknown as Record<string, (...args: unknown[]) => void>;
+  worker.addEventListener('message', ({ data: [name, ...args] }: MessageEvent<Call>) => {
+    // A frame needs a moment to get from the worker to the screen.
+    if (name === 'drawn') requestAnimationFrame(() => requestAnimationFrame(news.drawn));
+    else listeners[name]!(...args);
   });
-
-/**
- * Returns a function that asks for a frame. Frames keep coming while `draw`, which gets the
- * milliseconds since the last one, says that something is still moving.
- */
-export function ticker(draw: (ms: number) => boolean): () => void {
-  let frame = 0;
-  let last = 0;
-  const step = (time: number) => {
-    const moving = draw(Math.min(Math.max(time - last, 0), 48));
-    last = time;
-    frame = moving ? requestAnimationFrame(step) : 0;
-  };
-  return () => {
-    if (frame) return;
-    last = performance.now();
-    frame = requestAnimationFrame(step);
-  };
+  const canvas = element.transferControlToOffscreen();
+  worker.postMessage({ scene, canvas } satisfies Commission, [canvas]);
+  return callsTo<Scenes[Name]>(worker);
 }
-
-export const clamp = (n: number, min = 0, max = 1) => Math.min(Math.max(n, min), max);
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** From 0 to 1 while `n` goes from one number to the other, slower at both ends. */
-export const ramp = (from: number, to: number, n: number) => {
-  const t = clamp((n - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};

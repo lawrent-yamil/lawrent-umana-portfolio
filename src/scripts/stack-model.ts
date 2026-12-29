@@ -1,13 +1,15 @@
-/** Connects the live model with the page: where it is, what the visitor does and when it moves. */
+/** Connects the live model with the page: where it is, what the visitor does, what it answers. */
 import { gap, sheet, tile } from '../model/stack';
-import { clamp, dark, paintOn, still, ticker, whenNear } from './live';
+import type { Calls } from './calls';
+import { clamp } from './ease';
+import { colors, dark, perform, still } from './live';
 import type { Place, StackScene } from './stack-scene';
 
 const roomy = matchMedia('(min-width: 66rem)');
 const page = document.documentElement;
 
 class StackModel extends HTMLElement {
-  private scene!: StackScene;
+  private scene!: Calls<StackScene>;
   private readonly canvas = document.createElement('canvas');
   private readonly sheet = this.closest<HTMLElement>('.frame')!;
   private readonly drawing = this.querySelector<HTMLElement>('.drawing')!;
@@ -17,25 +19,24 @@ class StackModel extends HTMLElement {
 
   /** Scroll positions where each slab leaves the model and lands on its row. */
   private trips: { from: number; to: number }[] = [];
-  private readonly play = ticker((ms) => this.scene.update(ms));
 
   connectedCallback(): void {
-    whenNear(this, () => this.start());
-  }
-
-  private async start(): Promise<void> {
-    const context = paintOn(this.canvas);
-    if (!context) return; // The drawing stays.
-    const { StackScene } = await import('./stack-scene');
-    this.scene = new StackScene(context);
+    const scene = perform('stack', this.canvas, {
+      drawn: () => {
+        if (this.button.hidden) this.listen();
+        page.dataset.stack = 'live';
+      },
+      lost: () => delete page.dataset.stack,
+      layer: (index) => this.steps.forEach((step, i) => step.classList.toggle('now', i === index)),
+      end: () => (this.button.disabled = false),
+      pressed: (index) => this.steps[index]?.querySelector('a')!.click(),
+    });
+    if (!scene) return;
+    this.scene = scene;
     this.canvas.className = 'stack-canvas';
     this.sheet.append(this.canvas);
-    this.listen();
+    scene.paint(colors());
     this.measure();
-    this.scene.update(0);
-    page.dataset.stack = 'live';
-    this.button.hidden = false;
-    if (!still.matches) this.tellOnce();
   }
 
   /** Reads from the page where the model and the rows are. */
@@ -58,8 +59,6 @@ class StackModel extends HTMLElement {
       width: `${right - left}px`,
       height: `${bottom - top}px`,
     });
-    this.scene.resize(right - left, bottom - top);
-
     const scale = model.width / sheet.width;
     const homes = this.steps.map((_, i): Place => ({
       x: model.left - left - sheet.x * scale,
@@ -70,7 +69,11 @@ class StackModel extends HTMLElement {
       const size = row.width / tile.width;
       return { x: row.left - left - tile.x * size, y: row.top - top - tile.y * size, scale: size };
     });
-    this.scene.arrange(homes, flies ? docks : null);
+    this.scene.arrange(
+      { width: right - left, height: bottom - top, density: devicePixelRatio },
+      homes,
+      flies ? docks : null,
+    );
     page.toggleAttribute('data-stack-flies', flies);
 
     // The lowest slab leaves first, so that the model opens without crossing itself.
@@ -90,9 +93,8 @@ class StackModel extends HTMLElement {
       if (!trip) return 0;
       return clamp((window.scrollY - trip.from) / (trip.to - trip.from));
     });
-    this.steps.forEach((step, i) => (step.style.opacity = `${1 - Math.min(2 * flights[i]!, 1)}`));
+    this.steps.forEach((step, i) => step.style.setProperty('--gone', `${2 * flights[i]!}`));
     this.scene.fly(flights, now);
-    this.play();
   }
 
   private listen(): void {
@@ -101,15 +103,10 @@ class StackModel extends HTMLElement {
     sizes.observe(this.sheet);
     sizes.observe(this);
     still.addEventListener('change', () => this.measure());
-    dark.addEventListener('change', () => {
-      scene.refreshColors();
-      this.play();
-    });
+    dark.addEventListener('change', () => scene.paint(colors()));
     window.addEventListener('scroll', () => this.travel(), { passive: true });
 
-    scene.onLayer = (layer) =>
-      this.steps.forEach((step, i) => step.classList.toggle('now', i === layer));
-    scene.onEnd = () => (this.button.disabled = false);
+    this.button.hidden = false;
     this.button.addEventListener('click', () => this.tell());
 
     this.listenToHand();
@@ -117,24 +114,11 @@ class StackModel extends HTMLElement {
     const rows = this.docks.map((dock) => dock.closest('li')!);
     for (const list of [names, rows]) {
       list.forEach((element, i) => {
-        element.addEventListener('pointerenter', () => this.hover(i));
-        element.addEventListener('pointerleave', () => this.hover(-1));
+        element.addEventListener('pointerenter', () => scene.hover(i));
+        element.addEventListener('pointerleave', () => scene.hover(-1));
       });
     }
-
-    this.canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault();
-      delete page.dataset.stack;
-    });
-    this.canvas.addEventListener('webglcontextrestored', () => {
-      page.dataset.stack = 'live';
-      this.play();
-    });
-  }
-
-  private hover(layer: number): void {
-    this.scene.hover(layer);
-    this.play();
+    if (!still.matches) this.tellOnce();
   }
 
   /** Drag to turn, point to lift a layer, press to go to its row. */
@@ -142,9 +126,9 @@ class StackModel extends HTMLElement {
     const { scene, drawing } = this;
     let drag: { x: number; time: number; moved: number } | null = null;
 
-    const under = (event: PointerEvent) => {
+    const onCanvas = (event: PointerEvent) => {
       const box = this.canvas.getBoundingClientRect();
-      return scene.pick(event.clientX - box.left, event.clientY - box.top);
+      return [event.clientX - box.left, event.clientY - box.top] as const;
     };
 
     drawing.addEventListener('pointerdown', (event) => {
@@ -152,7 +136,6 @@ class StackModel extends HTMLElement {
       drag = { x: event.clientX, time: event.timeStamp, moved: 0 };
       drawing.setPointerCapture(event.pointerId);
       scene.hold();
-      this.play();
     });
 
     drawing.addEventListener('pointermove', (event) => {
@@ -165,9 +148,8 @@ class StackModel extends HTMLElement {
         const across = (2 * (event.clientX - box.left)) / box.width - 1;
         const down = (2 * (event.clientY - box.top)) / box.height - 1;
         if (!still.matches) scene.lean(across, down);
-        scene.hover(under(event));
+        scene.point(...onCanvas(event));
       }
-      this.play();
     });
 
     const drop = (event: PointerEvent) => {
@@ -176,23 +158,20 @@ class StackModel extends HTMLElement {
       drag = null;
       // A hand that stops before letting go leaves the model where it is.
       scene.release(event.timeStamp - time > 80 || still.matches);
-      const layer = event.type === 'pointerup' && moved < 5 ? under(event) : -1;
-      this.steps[layer]?.querySelector('a')!.click();
-      this.play();
+      if (event.type === 'pointerup' && moved < 5) scene.press(...onCanvas(event));
     };
     drawing.addEventListener('pointerup', drop);
     drawing.addEventListener('pointercancel', drop);
     drawing.addEventListener('pointerleave', () => {
       if (drag) return;
       scene.lean(0, 0);
-      this.hover(-1);
+      scene.hover(-1);
     });
   }
 
   private tell(): void {
     this.button.disabled = true;
     this.scene.tell(still.matches);
-    this.play();
   }
 
   /** The story starts by itself once, when most of the model is in view. */

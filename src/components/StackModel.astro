@@ -6,6 +6,7 @@
 import { drawGuides } from '../model/drawing';
 import { gap, sheet } from '../model/stack';
 import { layerNames, layers, type Lang, type Layer } from '../site';
+import Live from './Live.astro';
 
 interface Props {
   lang: Lang;
@@ -47,10 +48,7 @@ const last = layers.length - 1;
     ))}
   </ol>
 </stack-model>
-
-<script>
-  import '../scripts/stack-model';
-</script>
+<Live />
 
 <style>
   stack-model {
@@ -237,7 +235,14 @@ const last = layers.length - 1;
   }
 
   html:not([data-stack='live']) .stack-canvas {
-    display: none;
+    visibility: hidden;
+  }
+
+  /* The name of a layer stays behind when its slab leaves. */
+  @media screen {
+    [data-stack='live'] stack-model li {
+      opacity: calc(1 - var(--gone, 0));
+    }
   }
 
   @media print {

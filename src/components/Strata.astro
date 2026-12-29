@@ -1,6 +1,6 @@
 ---
 /** The cross section of a system, one row per layer. */
-import type { SvgComponent } from 'astro/types';
+import logos from '../assets/logos.svg?url';
 import { layerNames, type Lang, type Layer } from '../site';
 import Hatch from './Hatch.astro';
 import Slab from './Slab.astro';
@@ -10,7 +10,8 @@ interface Props {
   rows: {
     layer: Layer;
     note: string;
-    tech?: { name: string; logo: SvgComponent }[];
+    /** Each logo is a symbol of assets/logos.svg. */
+    tech?: { name: string; logo: string }[];
     text?: string;
   }[];
 }
@@ -31,9 +32,11 @@ const { lang, rows } = Astro.props;
         </div>
         {tech && (
           <ul>
-            {tech.map(({ name, logo: Logo }) => (
+            {tech.map(({ name, logo }) => (
               <li>
-                <Logo width="28" height="28" aria-hidden="true" focusable="false" />
+                <svg width="28" height="28" aria-hidden="true" focusable="false">
+                  <use href={`${logos}#${logo}`} />
+                </svg>
                 {name}
               </li>
             ))}

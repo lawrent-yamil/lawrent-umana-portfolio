@@ -8,12 +8,14 @@ interface Props {
   dark: ImageMetadata;
   alt: string;
   sizes: string;
+  /** It is at the top of the page, so the browser asks for it at once. */
+  first?: boolean;
 }
 
-const { light, dark, alt, sizes } = Astro.props;
+const { light, dark, alt, sizes, first = false } = Astro.props;
 const widths = [480, 760, 1120, 1600, 2240];
 const [day, night] = await Promise.all(
-  [light, dark].map((src) => getImage({ src, format: 'webp', width: 1120, widths, sizes })),
+  [light, dark].map((src) => getImage({ src, format: 'webp', width: 760, widths, sizes })),
 );
 ---
 
@@ -26,7 +28,8 @@ const [day, night] = await Promise.all(
     width={light.width}
     height={light.height}
     alt={alt}
-    loading="lazy"
+    loading={first ? 'eager' : 'lazy'}
+    fetchpriority={first ? 'high' : undefined}
     decoding="async"
   />
 </picture>

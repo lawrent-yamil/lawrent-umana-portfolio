@@ -4,22 +4,10 @@
  * device can, a script turns it into a live model that opens each product as a chart.
  */
 import { faceMatrices, path, projection, type Point } from '../model/axonometry';
-import {
-  categories,
-  categorySpots,
-  plate,
-  products,
-  ridge,
-  sheet,
-  sold,
-  view,
-  weekOf,
-  weeks,
-  years,
-  yearSpots,
-  type Category,
-} from '../model/landscape';
+import { categories, products, sold, weekOf, weeks, type Category } from '../model/demand';
+import { categorySpots, plate, ridge, sheet, view, years, yearSpots } from '../model/landscape';
 import type { Lang } from '../site';
+import Live from './Live.astro';
 
 interface Props {
   lang: Lang;
@@ -275,10 +263,7 @@ const { hint, error, worse, week, units, expected } = t;
     </div>
   </details>
 </sales-landscape>
-
-<script>
-  import '../scripts/sales-landscape';
-</script>
+<Live />
 
 <style>
   sales-landscape {

@@ -1,0 +1,39 @@
+---
+/**
+ * Turns a still drawing into its live model. The script comes after everything else: when the page
+ * has loaded, the drawing is close to the view and the browser has nothing to do. A page that the
+ * browser prepares in advance waits until it is opened.
+ */
+---
+
+<script>
+  const models = {
+    'stack-model': () => import('../scripts/stack-model'),
+    'sales-landscape': () => import('../scripts/sales-landscape'),
+  };
+
+  const event = (target: EventTarget, name: string) =>
+    new Promise((resolve) => target.addEventListener(name, resolve, { once: true }));
+
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  const { prerendering } = document as { prerendering?: boolean };
+
+  if (!connection?.saveData) {
+    if (prerendering) await event(document, 'prerenderingchange');
+    if (document.readyState !== 'complete') await event(window, 'load');
+
+    for (const [name, bring] of Object.entries(models)) {
+      const near = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          near.disconnect();
+          if ('requestIdleCallback' in window) requestIdleCallback(bring, { timeout: 1500 });
+          else setTimeout(bring, 200);
+        },
+        { rootMargin: '50% 0px' },
+      );
+      const drawing = document.querySelector(name);
+      if (drawing) near.observe(drawing);
+    }
+  }
+</script>

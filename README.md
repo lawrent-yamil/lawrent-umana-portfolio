@@ -26,9 +26,17 @@ My personal site, in English and Spanish. Built with [Astro](https://astro.build
 - **The stack**, on the home page. Four layers that can be turned by hand. A button follows a sale from the form to the servers and back, and on wide screens each layer flies to its row of the technology table as the page scrolls.
 - **The sales landscape**, on the page of Inventory Demand Forecasting. Two years of weekly sales of the 24 products of the demo, with the 8 weeks the model expects next. It turns by hand, and choosing a product unfolds it as a chart that can be read week by week.
 
-Both start as SVG drawn at build time from the same geometry, so the live version takes the place of the drawing without a jump. Three.js is a separate file of 138 kB compressed. It is only requested near a model, after the page has loaded, and never without WebGL 2 or with data saving on. In those cases the drawing stays.
+Both start as SVG drawn at build time from the same geometry, so the live version takes the place of the drawing without a jump. They run in a worker, apart from the page, so scrolling and links never wait for them. Only that worker asks for Three.js, a file of 113 kB compressed: near a model, after the page has loaded, and never without WebGL 2 or with data saving on. In those cases the drawing stays.
 
 They draw only while something moves, follow the light and dark themes, respect the reduced motion setting and work with the keyboard. The figures of the landscape are also in a table.
+
+## Speed
+
+- Each page carries its own styles, so the first response is enough to show the text.
+- Fonts have only the characters of English and Spanish and the weights in use: 58 kB instead of 128. `scripts/fonts.mjs` makes them in each build.
+- The browser gets the next page ready while the visitor points at its link, so it opens at once.
+- On a first visit, the text on screen comes first and what is far below is laid out afterwards.
+- Every build ends with `scripts/speed.mjs`. It stops the build when a page needs more than 80 kB to show its text, starts with more than 5 kB of scripts, waits for another file or has a letter that the fonts leave out. Netlify runs the same build, so a slow page is never published.
 
 ## How it is organized
 
@@ -42,6 +50,7 @@ src/pages/         One small file per route and language, plus the sitemap
 src/views/         The pages. Each one receives the language and holds its texts
 src/components/    Shared pieces: header, chart, cross section, buttons
 src/layouts/       Document head, metadata and global styles
+scripts/           Small fonts and the speed check, both part of the build
 ```
 
 - The forecast chart is drawn at build time as SVG. A small script adds the reading on hover, touch and keyboard, and the same numbers are available as a table.
@@ -62,7 +71,7 @@ npm run dev
 | ----------------- | ------------------------------------ |
 | `npm run dev`     | Development server on localhost:4321 |
 | `npm run check`   | Type check                           |
-| `npm run build`   | Static build in `dist/`              |
+| `npm run build`   | Static build in `dist/`, speed check |
 | `npm run preview` | Serves the build                     |
 
 ## Deployment

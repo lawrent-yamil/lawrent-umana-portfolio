@@ -3,19 +3,19 @@
  * one product as a chart seen from the front. Positions are CSS pixels on its canvas.
  */
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Group, Mesh } from 'three';
-import type { Point } from '../model/axonometry';
+import { projection, type Point } from '../model/axonometry';
+import { products, sold, units, weeks } from '../model/demand';
 import {
   across,
+  categorySpots,
   depths,
   ground,
   plate,
-  products,
   relief,
-  sold,
-  units,
   view,
-  weeks,
+  yearSpots,
 } from '../model/landscape';
+import { clamp, mix, ramp } from './ease';
 import {
   Drawing,
   hatchedSides,
@@ -24,8 +24,8 @@ import {
   LiveLines,
   Sketch,
   solidMaterial,
+  type Size,
 } from './ink';
-import { clamp, mix, ramp } from './live';
 
 /** Where the landscape is drawn: its origin and its scale. */
 export interface Home {
@@ -52,6 +52,27 @@ const hang = (azimuth: number, elevation: number) =>
   plate.height * Math.cos(elevation);
 const unfoldTime = 900;
 const greetTime = 2800;
+
+/** The names beside the landscape, and where the still drawing has them. */
+const names = [...categorySpots, ...yearSpots];
+const namesAtRest = names.map(projection(view.azimuth, view.elevation));
+
+/** The least distance, from top to bottom, between the names of two categories. */
+const spaceBetween = (at: [number, number][]) =>
+  Math.min(...categorySpots.slice(1).map((_, i) => at[i + 1]![1] - at[i]![1]));
+
+/** What the scene tells the page. */
+interface News {
+  /**
+   * After each frame: how much of the chart is there, from 0 to 1, how far each name is from its
+   * place in the drawing, and whether some of them would touch.
+   */
+  moved(open: number, names: [number, number][], crowded: boolean): void;
+  /** The pointer is over another ridge, or over none, -1. */
+  over(index: number): void;
+  /** A ridge was pressed, or none, -1. */
+  pressed(index: number): void;
+}
 
 export class LandscapeScene extends Drawing {
   private readonly root = new Group();
@@ -80,7 +101,10 @@ export class LandscapeScene extends Drawing {
   private tops = products.map(() => 1);
   private stale = true;
 
-  constructor(context: WebGL2RenderingContext) {
+  constructor(
+    context: WebGL2RenderingContext,
+    readonly page: News,
+  ) {
     super(context, 2);
     const { ink, accent } = this.palette;
 
@@ -139,7 +163,8 @@ export class LandscapeScene extends Drawing {
     this.scene.add(this.root);
   }
 
-  arrange(home: Home, chart: Chart): void {
+  arrange(size: Size, home: Home, chart: Chart): void {
+    this.resize(size);
     this.home = home;
     this.chart = chart;
     this.stale = true;
@@ -170,10 +195,25 @@ export class LandscapeScene extends Drawing {
     if (stop) this.speed = 0;
   }
 
-  hover(index: number): void {
+  /** Marks the ridge under a point of the canvas. */
+  point(x: number, y: number): void {
+    this.hover(this.pick(x, y));
+  }
+
+  /** The pointer left. */
+  leave(): void {
+    this.hover(-1);
+  }
+
+  press(x: number, y: number): void {
+    this.page.pressed(this.pick(x, y));
+  }
+
+  private hover(index: number): void {
     if (index === this.hovered) return;
     this.hovered = index;
     this.stale = true;
+    this.page.over(index);
   }
 
   /** Unfolds a product as a chart that reaches `top` units, or folds it back with -1. */
@@ -188,12 +228,12 @@ export class LandscapeScene extends Drawing {
   }
 
   /** How much of the chart is there, from 0 to 1. */
-  get openness(): number {
+  private get openness(): number {
     return ramp(0, 1, this.unfolded);
   }
 
   /** The position on the canvas of a point of the landscape. */
-  locate([x, y, z]: Point): [number, number] {
+  private locate([x, y, z]: Point): [number, number] {
     const { x: left, y: top, scale } = this.origin;
     const [cosA, sinA] = [Math.cos(this.azimuth), Math.sin(this.azimuth)];
     const depth = z * cosA - x * this.stretch * sinA;
@@ -204,7 +244,7 @@ export class LandscapeScene extends Drawing {
   }
 
   /** The ridge under a point of the canvas, or -1. The first one from the front hides the rest. */
-  pick(px: number, py: number): number {
+  private pick(px: number, py: number): number {
     const { x: left, y: top, scale } = this.origin;
     const [cosA, sinA] = [Math.cos(this.azimuth), Math.sin(this.azimuth)];
     for (let i = products.length - 1; i >= 0; i--) {
@@ -250,7 +290,20 @@ export class LandscapeScene extends Drawing {
     this.root.position.set(x, -y / Math.cos(this.elevation), 0);
     this.root.scale.setScalar(scale);
     this.draw();
+    this.report();
     return moving;
+  }
+
+  private report(): void {
+    const { home } = this;
+    const at = names.map((spot) => this.locate(spot));
+    const moves = at.map(([x, y], i): [number, number] => {
+      const [left, top] = namesAtRest[i]!;
+      return [x - home.x - left * home.scale, y - home.y - top * home.scale];
+    });
+    // At rest the names always have room, so there they are never crowded.
+    const enough = Math.min(15, 0.9 * spaceBetween(namesAtRest) * home.scale);
+    this.page.moved(this.openness, moves, spaceBetween(at) < enough);
   }
 
   private get azimuth(): number {

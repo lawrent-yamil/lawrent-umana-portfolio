@@ -1,7 +1,7 @@
 /**
  * The live version of the model in the header: four slabs that turn, light up while a sale travels
  * through them and land on the rows of the stack. It only knows about positions on its canvas;
- * StackModel.astro reads them from the page and passes on what the visitor does.
+ * stack-model.ts reads them from the page and passes on what the visitor does.
  */
 import { Group, Mesh, SphereGeometry, type IUniform } from 'three';
 import { AZIMUTH, ELEVATION, type Point } from '../model/axonometry';
@@ -17,8 +17,9 @@ import {
   Sketch,
   solidMaterial,
   type Palette,
+  type Size,
 } from './ink';
-import { clamp, mix, ramp } from './live';
+import { clamp, mix, ramp } from './ease';
 
 /** The centre of a slab on the canvas, in CSS pixels, and its scale. */
 export interface Place {
@@ -173,12 +174,17 @@ class Slab {
   }
 }
 
-export class StackScene extends Drawing {
-  /** Called when the sale reaches a layer. */
-  onLayer: (index: number) => void = () => {};
-  /** Called when the story ends. */
-  onEnd: () => void = () => {};
+/** What the scene tells the page. */
+interface News {
+  /** The sale reached a layer. */
+  layer(index: number): void;
+  /** The story ended. */
+  end(): void;
+  /** A layer was pressed. */
+  pressed(index: number): void;
+}
 
+export class StackScene extends Drawing {
   private readonly slabs: Slab[];
   private readonly guides: LiveLines;
   private readonly trace: LiveLines;
@@ -201,7 +207,10 @@ export class StackScene extends Drawing {
   private telling = false;
   private layer = -1;
 
-  constructor(context: WebGL2RenderingContext) {
+  constructor(
+    context: WebGL2RenderingContext,
+    readonly page: News,
+  ) {
     super(context);
     const hairline = lineMaterial(this.palette.ink, 1);
     this.slabs = layers.map((layer, i) => new Slab(layer, i, this.palette, hairline));
@@ -218,7 +227,8 @@ export class StackScene extends Drawing {
   }
 
   /** Where the slabs rest: on the model and, when they can travel, on the rows of the stack. */
-  arrange(homes: Place[], docks: Place[] | null): void {
+  arrange(size: Size, homes: Place[], docks: Place[] | null): void {
+    this.resize(size);
     this.homes = homes;
     this.docks = docks;
   }
@@ -254,8 +264,16 @@ export class StackScene extends Drawing {
     this.hovered = index;
   }
 
-  /** The slab under a point of the canvas, or -1. */
-  pick(x: number, y: number): number {
+  /** Lifts the slab under a point of the canvas. */
+  point(x: number, y: number): void {
+    this.hovered = this.pick(x, y);
+  }
+
+  press(x: number, y: number): void {
+    this.page.pressed(this.pick(x, y));
+  }
+
+  private pick(x: number, y: number): number {
     return this.slabs.findIndex((one) => one.contains(x, y, ELEVATION + this.look.tilt));
   }
 
@@ -321,11 +339,11 @@ export class StackScene extends Drawing {
     const layer = Math.max(-1, ...route.slice(0, stop + 1).map((one) => layers.indexOf(one.layer)));
     if (layer !== this.layer) {
       this.layer = layer;
-      if (layer >= 0) this.onLayer(layer);
+      if (layer >= 0) this.page.layer(layer);
     }
     if (this.travel === end) {
       this.telling = false;
-      this.onEnd();
+      this.page.end();
     }
   }
 
